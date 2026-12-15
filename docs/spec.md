@@ -1252,8 +1252,7 @@ wherely/
 ├── docs/
 │   ├── spec.md                ← cahier des charges (version Markdown)
 │   ├── database/              ← model.md (diagramme Mermaid) et schema/ (généré par tbls)
-│   ├── specs/                 ← spécifications fonctionnelles validées (SPEC-xx-….md)
-│   └── adr/                   ← décisions d'architecture (ADR)
+│   └── specs/                 ← spécifications fonctionnelles validées (SPEC-xx-….md)
 ├── .claude/
 │   ├── settings.json          ← permissions partagées de l'agent
 │   ├── skills/                ← procédures réutilisables (nouveau module, changeset…)
@@ -1288,7 +1287,7 @@ wherely/
 - Un `CLAUDE.md` racine pour les règles communes, un par application pour les conventions spécifiques
 - Aucun fichier `.env` à la racine : chaque application porte ses variables et leur modèle versionné (`apps/api/.env.example`, `apps/web/.env` sans secret, `infra/.env.example`)
 - Fichiers propres à chaque poste (`.claude/settings.local.json`, `.env` de l'API et d'`infra`, `.env.local` du front) exclus du dépôt via `.gitignore`
-- Chaque décision d'architecture importante est consignée dans un ADR : registre dans [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c) (25 ADR, dont trois au statut « Proposé »), recopié sous `docs/adr/`
+- Chaque décision d'architecture importante est consignée dans un ADR : registre dans [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c) (25 ADR, dont trois au statut « Proposé »), seule source : les ADR ne sont pas recopiés dans le dépôt
 
 ## 7.7 Stratégie Git : branches et pull requests
 
