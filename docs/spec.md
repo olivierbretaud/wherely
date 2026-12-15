@@ -1412,7 +1412,7 @@ BREAKING CHANGE: le champ startDate n'existe plus dans TravelDto, utiliser start
 
 - L'agent crée sa branche depuis `main` avec le bon nom, commite au format Conventional Commits et ouvre une PR en brouillon avec le modèle rempli
 - **Les fusions restent humaines**, y compris celle de la PR de release
-- Permissions de l'agent : `git push` soumis à confirmation, `git push --force` et tout push sur `main` interdits
+- Permissions de l'agent : `git push` autorisé vers une branche de travail nommée (`<type>/WHR-xx-…`), soumis à confirmation sinon ; `git push --force` et tout push sur `main` interdits
 - Un worktree par branche quand plusieurs agents travaillent en parallèle
 - Skill `/open-pr` : crée la branche, remplit le modèle de PR, lie la tâche du backlog et passe sa carte en « En revue »
 
