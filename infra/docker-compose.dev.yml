@@ -1,0 +1,29 @@
+# Services de développement local, accessibles uniquement depuis ce poste (127.0.0.1).
+# Identifiants fictifs, réservés au développement : jamais réutilisés en production.
+name: wherely-dev
+
+services:
+  postgres:
+    image: postgres:16.16
+    environment:
+      POSTGRES_DB: wherely
+      POSTGRES_USER: wherely
+      POSTGRES_PASSWORD: wherely
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wherely -d wherely"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:8025:8025" # interface web
+
+volumes:
+  postgres-data:

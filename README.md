@@ -28,12 +28,28 @@ docs/             cahier des charges, spécifications, ADR
 
 ## Démarrage
 
-> 🚧 À venir : les squelettes de l'API et du front et le fichier Docker Compose de développement n'existent pas encore. Une fois en place, la stack démarrera ainsi, depuis la racine et dans trois terminaux :
+### API
+
+Depuis la racine du dépôt :
 
 ```sh
 docker compose -f infra/docker-compose.dev.yml up -d  # PostgreSQL et Mailpit
-(cd apps/api && ./gradlew bootRun)                    # API
-(cd apps/web && pnpm install && pnpm dev)             # front
+cd apps/api
+./gradlew bootRun                                     # API
+```
+
+L'API répond sur <http://localhost:8080/actuator/health>. Si le port 8080 est déjà pris, définir `SERVER_PORT` dans `apps/api/.env`. Si le port 5432 est déjà pris, préfixer la commande Compose par un autre port : `POSTGRES_PORT=5433 docker compose …`. Les e-mails de développement sont visibles dans Mailpit : <http://localhost:8025>.
+
+Tests et build, depuis `apps/api` : `./gradlew build`. Image Docker, depuis la racine : `docker build apps/api`.
+
+### Front
+
+> 🚧 À venir : le squelette du front n'existe pas encore. Une fois en place, il démarrera ainsi, depuis la racine :
+
+```sh
+cd apps/web
+pnpm install
+pnpm dev
 ```
 
 ## Configuration locale

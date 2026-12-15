@@ -1,0 +1,7 @@
+# Seuls les fichiers nécessaires au build entrent dans le contexte (jamais .env)
+*
+!gradlew
+!gradle
+!build.gradle.kts
+!settings.gradle.kts
+!src
