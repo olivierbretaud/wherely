@@ -43,6 +43,14 @@ Ports, prérequis et ports déjà pris : `README.md`.
 - Nom, domaines et slogans du produit : toujours lus dans la configuration (`BRAND_*`, `VITE_BRAND_*`), jamais écrits en dur
 - Une fonctionnalité complexe (règles multiples, droits par rôle) ne se code pas sans spec validée dans `docs/specs/`
 
+## Permissions de l'agent
+
+`.claude/settings.json` est versionné et partagé : ce que l'agent fait seul (`allow`), ce qu'il demande (`ask`), ce qui lui est interdit (`deny`). Réglages personnels : `.claude/settings.local.json`, ignoré par Git.
+
+- Ajouter une règle : dans une PR, la plus étroite possible, par exemple `Bash(pnpm test *)` ; en cas de doute, `ask`
+- `deny` l'emporte sur `ask`, qui l'emporte sur `allow`. Seule exception : `Read(!chemin)`, placée après la règle `Read` qu'elle assouplit
+- Commande refusée : ne pas la contourner sous une autre forme, demander à l'utilisateur
+
 ## Où lire la suite
 
 - Besoins et architecture : `docs/spec.md` (volumineux : chercher la section utile ; 6.8 tests, 7.4 API, 7.5 front, 7.6 dépôt)
