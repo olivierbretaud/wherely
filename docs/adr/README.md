@@ -18,7 +18,7 @@ Chaque décision d'architecture importante est consignée dans un ADR. Le regist
 | [ADR-2](0002-backend-java-spring-boot.md) | Backend en Java 25 et Spring Boot 4 | Backend | Accepté |
 | [ADR-3](0003-gradle-kotlin-dsl.md) | Gradle (Kotlin DSL) comme outil de build | Backend | Accepté |
 | [ADR-4](0004-migrations-liquibase.md) | Migrations de schéma avec Liquibase | Données | Accepté |
-| [ADR-5](0005-monorepo-pnpm-justfile.md) | Monorepo avec pnpm workspaces et justfile | Organisation | Accepté |
+| [ADR-5](0005-monorepo-applications-independantes.md) | Monorepo d'applications indépendantes, contrat OpenAPI porté par l'API | Organisation | Accepté |
 | [ADR-6](0006-hebergement-vps-ovhcloud.md) | Hébergement sur un VPS OVHcloud VPS-2 avec Docker Compose et Caddy | Infra | Accepté |
 | [ADR-7](0007-postgresql-auto-heberge.md) | PostgreSQL 16 auto-hébergé sur le VPS | Données | Accepté |
 | [ADR-8](0008-medias-cloudinary.md) | Médias sur Cloudinary derrière une interface de stockage interchangeable | Backend | Accepté |

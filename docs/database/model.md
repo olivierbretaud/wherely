@@ -310,8 +310,8 @@ erDiagram
 ## Documentation du schéma
 
 - **Modèle de conception** : diagramme Mermaid ci-dessus, recopié dans `docs/database/model.md` ; mis à jour à la main (ou par l'agent) à chaque décision de modélisation ; affiché par GitHub, Notion et l'aperçu Markdown de l'IDE
-- **Schéma réel généré** : `just db-docs` démarre un PostgreSQL temporaire (Docker), applique les changesets Liquibase et lance **tbls**, qui produit `docs/database/schema/` (une page Markdown par table, colonnes, index, contraintes, diagramme Mermaid)
+- **Schéma réel généré** : `infra/scripts/db-docs.sh` démarre un PostgreSQL temporaire (Docker), applique les changesets Liquibase et lance **tbls**, qui produit `docs/database/schema/` (une page Markdown par table, colonnes, index, contraintes, diagramme Mermaid)
 - **Contrôle en CI** : `tbls diff` fait échouer la PR si la documentation générée ne correspond plus au schéma
-- **Développement agentique** : skill `/new-changeset` (crée le changeset Liquibase, lance `just db-docs`, met à jour `model.md` si le modèle change) ; serveur MCP PostgreSQL en lecture seule sur la base locale pour que l'agent consulte le schéma réel
+- **Développement agentique** : skill `/new-changeset` (crée le changeset Liquibase, lance `infra/scripts/db-docs.sh`, met à jour `model.md` si le modèle change) ; serveur MCP PostgreSQL en lecture seule sur la base locale pour que l'agent consulte le schéma réel
 - Commentaires de tables et de colonnes définis dans les changesets Liquibase (`remarks`), repris automatiquement par tbls
 

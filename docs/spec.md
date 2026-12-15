@@ -298,7 +298,7 @@ Les voyageurs accumulent des centaines de photos sans jamais les organiser de ma
 | Front — composants | Une story testée par composant + parcours critiques de bout en bout | Storybook (addon Vitest), Playwright |
 | Global | ≥ 70 %, en progression continue | SonarCloud |
 
-**Exclusions de la mesure** : code généré (`packages/api-client`, méthodes Lombok via `lombok.addLombokGeneratedAnnotation = true`), configuration, classe principale Spring Boot, DTO sans logique.
+**Exclusions de la mesure** : code généré (`apps/web/src/api/generated`, méthodes Lombok via `lombok.addLombokGeneratedAnnotation = true`), configuration, classe principale Spring Boot, DTO sans logique.
 
 ### Quality gate SonarCloud (appliqué au nouveau code de chaque PR)
 
@@ -344,7 +344,7 @@ Les voyageurs accumulent des centaines de photos sans jamais les organiser de ma
 | Unitaires | Logique métier : clustering, EXIF, règles de droits, mappers, validation | JUnit 5 + AssertJ + Mockito, Vitest | À chaque modification (hook) et sur chaque PR |
 | Intégration backend | Controllers, sécurité, repositories, changesets Liquibase sur un vrai PostgreSQL | `@WebMvcTest`, `@DataJpaTest`, `@SpringBootTest`  • Testcontainers | Sur chaque PR |
 | Composants front | Rendu, interactions, états (chargement, vide, erreur), accessibilité | Storybook + addon Vitest, Testing Library | Sur chaque PR |
-| Contrat | Les réponses de l'API respectent `contracts/openapi.json` | Validation OpenAPI dans les tests d'intégration | Sur chaque PR |
+| Contrat | Les réponses de l'API respectent `apps/api/openapi.json` | Validation OpenAPI dans les tests d'intégration | Sur chaque PR |
 | Bout en bout | Parcours critiques dans un vrai navigateur | Playwright | Sur la PR de release de release-please |
 
 ### Parcours de bout en bout critiques
@@ -693,7 +693,7 @@ Le serveur est installé et configuré par un playbook **Ansible** versionné da
 | `app` | Dossier `/opt/wherely`, droits de `deploy`, emplacement du fichier `.env` |
 
 - **Docker contourne le pare-feu UFW** : un port publié par un conteneur est ouvert sur Internet même si UFW le bloque ; seul Caddy publie des ports (80 et 443), tout autre port éventuel est lié à `127.0.0.1`
-- Secrets (JWT, Cloudinary, SMTP, base, Sentry) dans `/opt/wherely/.env` (droits 600, propriétaire `deploy`), jamais dans le dépôt ; modèle sans valeurs dans `.env.example` ; les éventuels secrets utilisés par Ansible sont chiffrés avec Ansible Vault
+- Secrets (JWT, Cloudinary, SMTP, base, Sentry) dans `/opt/wherely/.env` (droits 600, propriétaire `deploy`), jamais dans le dépôt ; modèle sans valeurs dans `infra/.env.example` ; les éventuels secrets utilisés par Ansible sont chiffrés avec Ansible Vault
 - Inventaire Ansible et clés SSH hors du dépôt (ou chiffrés)
 
 ### Conteneurs
@@ -744,7 +744,7 @@ Réseau "internal" : api ⇄ postgres ⇄ backup   (internal: true, sans accès 
 - DNSSEC activé, verrouillage contre le transfert, renouvellement automatique, double authentification sur le compte OVHcloud
 - Coordonnées du titulaire masquées dans le WHOIS (protection incluse pour un particulier)
 - Configuration DNS documentée dans `infra/` pour pouvoir être recréée à l'identique
-- **Identité de marque dans un fichier ****`brand.env`** : nom, identifiant technique, domaines, adresses et slogans sont lus depuis des variables (`BRAND_*` côté backend, Ansible et Caddy, `VITE_BRAND_*` au build du front), jamais écrits en dur ; ce fichier est versionné et sans secret, distinct du `.env` des secrets ; voir la page Identité
+- **Identité de marque dans la configuration de chaque application** : nom, identifiant technique, domaines, adresses et slogans sont lus depuis des variables (`BRAND_*` côté backend, Ansible et Caddy, `VITE_BRAND_*` au build du front), jamais écrits en dur ; ces valeurs sans secret sont versionnées dans la configuration de chaque application (`application.yml` pour `apps/api`, `.env` de Vite pour `apps/web` avec les valeurs locales dans `.env.local`, variables Ansible et Caddy pour `infra`), sans fichier commun à la racine ; un changement de nom se repère par `grep BRAND_` ; voir la page Identité
 - **Nom du produit en cours de réexamen** : `wherely.app` et `wherely.com` sont déjà enregistrés par un tiers (vérifié le 20/11/2026) ; Wheretale et Wherizon sont étudiés en remplacement (ADR-25, statut Proposé) ; les domaines écrits dans ce document sont ceux du nom actuel et changeront avec le nom retenu
 
 ### Déploiement
@@ -755,7 +755,7 @@ Réseau "internal" : api ⇄ postgres ⇄ backup   (internal: true, sans accès 
 - Sur le VPS : `IMAGE_TAG=<sha> docker compose pull && docker compose up -d` ; Liquibase applique les changesets au démarrage du backend
 - Attente du healthcheck `/actuator/health` (2 minutes maximum) : en cas de succès, nettoyage des anciennes images (les 3 dernières sont conservées) ; en cas d'échec, **retour automatique à l'étiquette précédente** et alerte
 - **Coupure courte acceptée en V1** : 15 à 30 secondes d'indisponibilité de l'API pendant le redémarrage de la JVM ; mises en production aux heures creuses ; déploiement sans coupure (blue / green) envisageable plus tard
-- **Retour arrière manuel** : `just rollback <tag>` relance une version précédente en moins d'une minute
+- **Retour arrière manuel** : `infra/scripts/rollback.sh <tag>` relance une version précédente en moins d'une minute
 - **Migrations compatibles avec le retour arrière** (méthode expand / contract) : un changeset ne casse jamais la version précédente de l'application ; une colonne est d'abord ajoutée, l'ancienne n'est supprimée qu'à une release ultérieure
 - **Runbook** `infra/README.md` : installation complète du serveur, déploiement, retour arrière, restauration d'une sauvegarde, renouvellement des secrets ; objectif : reconstruire le serveur en moins d'une heure
 - Environnement de développement local identique grâce à Docker Compose (PostgreSQL local)
@@ -1083,9 +1083,9 @@ erDiagram
 ### Documentation du schéma
 
 - **Modèle de conception** : diagramme Mermaid ci-dessus, recopié dans `docs/database/model.md` ; mis à jour à la main (ou par l'agent) à chaque décision de modélisation ; affiché par GitHub, Notion et l'aperçu Markdown de l'IDE
-- **Schéma réel généré** : `just db-docs` démarre un PostgreSQL temporaire (Docker), applique les changesets Liquibase et lance **tbls**, qui produit `docs/database/schema/` (une page Markdown par table, colonnes, index, contraintes, diagramme Mermaid)
+- **Schéma réel généré** : `infra/scripts/db-docs.sh` démarre un PostgreSQL temporaire (Docker), applique les changesets Liquibase et lance **tbls**, qui produit `docs/database/schema/` (une page Markdown par table, colonnes, index, contraintes, diagramme Mermaid)
 - **Contrôle en CI** : `tbls diff` fait échouer la PR si la documentation générée ne correspond plus au schéma
-- **Développement agentique** : skill `/new-changeset` (crée le changeset Liquibase, lance `just db-docs`, met à jour `model.md` si le modèle change) ; serveur MCP PostgreSQL en lecture seule sur la base locale pour que l'agent consulte le schéma réel
+- **Développement agentique** : skill `/new-changeset` (crée le changeset Liquibase, lance `infra/scripts/db-docs.sh`, met à jour `model.md` si le modèle change) ; serveur MCP PostgreSQL en lecture seule sur la base locale pour que l'agent consulte le schéma réel
 - Commentaires de tables et de colonnes définis dans les changesets Liquibase (`remarks`), repris automatiquement par tbls
 
 ### Structure du code
@@ -1218,34 +1218,37 @@ apps/web/src/
 
 ## 7.6 Organisation du dépôt
 
-> 📦 Le projet est organisé en **monorepo** : front, backend, contrat d'API, infrastructure et documentation dans un seul dépôt Git. Une évolution de bout en bout (endpoint, types générés, écran, tests) tient dans une seule pull request, et les agents de développement disposent de tout le contexte du projet.
+> 📦 Le projet est organisé en **monorepo** : front, backend, contrat d'API, infrastructure et documentation dans un seul dépôt Git. Une évolution de bout en bout (endpoint, types générés, écran, tests) tient dans une seule pull request, et les agents de développement disposent de tout le contexte du projet. Les applications restent **indépendantes** : chacune s'installe, se teste et se construit depuis son propre dossier, sans workspace ni outillage commun à la racine ; leur seul lien est le contrat OpenAPI exporté par l'API (ADR-5).
 
 ### Arborescence
 
 ```txt
 wherely/
-├── CLAUDE.md                  ← règles globales, carte du dépôt, commandes
-├── justfile                   ← commandes unifiées : just dev, just test, just lint
+├── CLAUDE.md                  ← règles globales, carte du dépôt, renvoi aux CLAUDE.md des applications
+├── README.md                  ← démarrage : Compose, API, web
 ├── apps/
-│   ├── api/                   ← backend Spring Boot (Gradle wrapper, core / engine)
+│   ├── api/                   ← backend Spring Boot autonome (Gradle wrapper, core / engine)
+│   │   ├── openapi.json       ← contrat généré par ./gradlew generateOpenApiDocs, versionné
+│   │   ├── .env.example       ← modèle des variables locales de l'API, sans valeurs
+│   │   ├── Dockerfile
 │   │   └── CLAUDE.md
-│   ├── web/                   ← front React + Vite + PWA
+│   ├── web/                   ← front React + Vite + PWA autonome
+│   │   ├── src/api/generated/ ← client TypeScript généré depuis ../api/openapi.json (pnpm gen:api)
+│   │   ├── package.json       ← dépendances, scripts, pnpm-lock.yaml propre à l'application
+│   │   ├── .env               ← valeurs publiques versionnées (VITE_BRAND_*) ; secrets locaux dans .env.local
+│   │   ├── biome.json, tsconfig.json
+│   │   ├── Dockerfile         ← construit depuis apps/web
 │   │   └── CLAUDE.md
 │   ├── mobile/                ← (évolution) application native Expo / React Native
 │   └── site/                  ← (évolution) site vitrine statique
-├── packages/
-│   ├── api-client/            ← types et client TypeScript générés depuis l'OpenAPI
-│   ├── core/                  ← logique métier partagée (clustering, EXIF, formatage)
-│   └── config/                ← configurations partagées (TypeScript, Biome)
-├── contracts/
-│   └── openapi.json           ← spécification exportée par l'API, versionnée
 ├── infra/
 │   ├── docker-compose.yml     ← production : Caddy, API, PostgreSQL, sauvegardes
 │   ├── docker-compose.dev.yml ← développement local : PostgreSQL, Mailpit
 │   ├── Caddyfile
+│   ├── .env.example           ← modèle des secrets de production (copié en /opt/wherely/.env)
 │   ├── ansible/               ← playbook d'installation du VPS (rôles base, users, ssh, firewall, docker, app)
 │   ├── README.md              ← runbook d'exploitation
-│   └── scripts/               ← déploiement, retour arrière, sauvegarde
+│   └── scripts/               ← déploiement, retour arrière (rollback.sh), sauvegarde, documentation du schéma (db-docs.sh)
 ├── docs/
 │   ├── spec.md                ← cahier des charges (version Markdown)
 │   ├── database/              ← model.md (diagramme Mermaid) et schema/ (généré par tbls)
@@ -1257,10 +1260,9 @@ wherely/
 │   └── agents/                ← sous-agents spécialisés (revue de code…)
 ├── .github/workflows/
 │   ├── api.yml                ← déclenché si apps/api/** change
-│   ├── web.yml                ← déclenché si apps/web/** ou packages/** change
+│   ├── web.yml                ← déclenché si apps/web/** ou apps/api/openapi.json change
 │   └── deploy.yml
-├── package.json               ← racine du workspace pnpm (applications JS et packages)
-└── pnpm-workspace.yaml
+└── .gitignore
 ```
 
 ### Outillage
@@ -1268,25 +1270,25 @@ wherely/
 | Besoin | Choix | Justification |
 | --- | --- | --- |
 | Build backend | Gradle (wrapper dans `apps/api`) | Outil natif de l'écosystème Java |
-| Build front et packages | pnpm workspaces (`package.json`  • `pnpm-workspace.yaml` à la racine) | Un seul lockfile et un seul `pnpm install` pour toutes les applications JavaScript ; les packages internes sont importés en `workspace:*` sans publication sur npm |
-| Commandes communes | `justfile` à la racine | Une seule commande par usage (`just test` lance Gradle et Vitest), utilisable par l'équipe comme par les agents |
-| Orchestration | Aucun outil dédié en V1 ; Turborepo à l'arrivée d'une troisième application | Cache des builds, exécution des tâches uniquement sur les applications impactées |
-| Contrat d'API | springdoc exporte `contracts/openapi.json` au build, `openapi-typescript` génère `packages/api-client` | La CI échoue si la spécification versionnée n'est pas à jour : pas de dérive entre front et back |
+| Build front | pnpm dans `apps/web` (`package.json` et `pnpm-lock.yaml` propres à l'application) | Le front est la seule application JavaScript : un workspace à la racine n'apporterait rien |
+| Commandes | Celles de chaque outil : `./gradlew` dans `apps/api`, `pnpm` dans `apps/web`, `docker compose -f infra/docker-compose.dev.yml up` pour les services ; scripts d'exploitation dans `infra/scripts/` | Aucun outil commun à installer ; chaque `CLAUDE.md` liste les commandes de son application |
+| Orchestration | Aucun outil dédié | Deux applications indépendantes, CI déclenchée par chemins |
+| Contrat d'API | springdoc exporte `apps/api/openapi.json` (`./gradlew generateOpenApiDocs`), `openapi-typescript` génère `apps/web/src/api/generated/` (`pnpm gen:api`) | Le contrat appartient à l'API, le front le lit ; la CI échoue si la spécification ou le client généré ne sont pas à jour : pas de dérive entre front et back |
 
 ### Évolutions prévues
 
-- **Application native** (`apps/mobile`, Expo / React Native) : réutilise `packages/api-client` et `packages/core` ; les composants d'interface ne sont pas partagés avec la PWA (rendus web et natif différents), seuls les types, la logique métier et les appels API le sont
+- **Application native** (`apps/mobile`, Expo / React Native) : génère son propre client depuis `apps/api/openapi.json` ; le partage de code avec la PWA (client, logique métier) sera réévalué dans un nouvel ADR à ce moment-là ; les composants d'interface ne sont pas partagés avec la PWA (rendus web et natif différents), seuls les types, la logique métier et les appels API le sont
 - **Site vitrine** (`apps/site`, générateur de site statique) : servi par Caddy sur le domaine principal `wherely.app`, qui redirige vers `app.wherely.app` en attendant ; aucun changement d'adresse pour l'application
-- **Packages partagés** créés au besoin : `packages/core` dès que de la logique est utilisée par deux applications, `packages/ui` uniquement si plusieurs applications web partagent des composants
-- Chaque nouvelle application dispose de son propre `CLAUDE.md` et de son workflow CI déclenché par chemins
+- Chaque nouvelle application est autonome : son propre `CLAUDE.md`, ses dépendances, son `Dockerfile` et son workflow CI déclenché par chemins
 
 ### Règles du dépôt
 
 - Une branche et une pull request par tâche, avec des critères d'acceptation explicites
 - CI déclenchée par chemins (`paths`) : une modification du front ne relance pas les tests backend, et inversement
 - Un `CLAUDE.md` racine pour les règles communes, un par application pour les conventions spécifiques
-- Fichiers propres à chaque poste (`.claude/settings.local.json`, `.env`) exclus du dépôt via `.gitignore`
-- Chaque décision d'architecture importante est consignée dans un ADR : registre dans [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c) (24 ADR, dont deux au statut « Proposé »), recopié sous `docs/adr/`
+- Aucun fichier `.env` à la racine : chaque application porte ses variables et leur modèle versionné (`apps/api/.env.example`, `apps/web/.env` sans secret, `infra/.env.example`)
+- Fichiers propres à chaque poste (`.claude/settings.local.json`, `.env` de l'API et d'`infra`, `.env.local` du front) exclus du dépôt via `.gitignore`
+- Chaque décision d'architecture importante est consignée dans un ADR : registre dans [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c) (25 ADR, dont trois au statut « Proposé »), recopié sous `docs/adr/`
 
 ## 7.7 Stratégie Git : branches et pull requests
 
@@ -1510,7 +1512,7 @@ Onze écrans mobiles de 390 px de large dans la page « Auth », en thème sombr
 - Taille `icon` du bouton, états de survol et de focus : non modélisés
 - L'écran « Nouveau mot de passe » affiche encore la règle de 8 caractères minimum héritée du dépôt de référence, alors que 6.9 impose 12 à 64 caractères avec vérification des fuites : la maquette est à aligner sur 6.9
 - Le logo est dessiné à 30 px (taille du style Display / Logo) ; la taille définitive reste à fixer
-- Le nom affiché (logo, aperçu de l'URL du profil) suit le nom candidat étudié et changera avec le nom retenu (voir 7.3, `brand.env`)
+- Le nom affiché (logo, aperçu de l'URL du profil) suit le nom candidat étudié et changera avec le nom retenu (voir 7.3, variables `BRAND_*`)
 
 # 8. Planning & roadmap
 
@@ -1536,7 +1538,7 @@ Les étapes Discovery (avril à mai 2026) et MVP (juin à novembre 2026) sont te
 
 | Sprint | Dates | Objectif | Contenu | Points |
 | --- | --- | --- | --- | --- |
-| **1** | 7 — 25 déc 2026 (3 semaines) | Socle & outillage : repo, agents, environnement de développement et socle du back | Monorepo (`apps`, `packages`, `contracts`, `infra`, `docs`) ; `CLAUDE.md` racine et par application ; dossier `.claude` (permissions, skills, sous-agents `reviewer` et `test-writer`, hooks de tests) ; serveurs MCP (Playwright, SonarQube, PostgreSQL en lecture seule) ; `justfile` ; `brand.env` ; Docker Compose de développement (PostgreSQL, Mailpit) ; squelettes Spring Boot et React + Vite qui démarrent ; branche `main` protégée ; CI de base (tests, lint, SonarCloud) ; **socle du back** : architecture `core` / `engine`, gestion globale des erreurs, Spring Security (configuration de base, CORS, en-têtes de sécurité), Liquibase et tables de référence (`ref_*`), Spring Mail, contrat OpenAPI et génération du client TypeScript, Testcontainers et WireMock | \~28 |
+| **1** | 7 — 25 déc 2026 (3 semaines) | Socle & outillage : repo, agents, environnement de développement et socle du back | Monorepo d'applications indépendantes (`apps/api`, `apps/web`, `infra`, `docs`, ADR-5) ; `CLAUDE.md` racine et par application ; dossier `.claude` (permissions, skills, sous-agents `reviewer` et `test-writer`, hooks de tests) ; serveurs MCP (Playwright, SonarQube, PostgreSQL en lecture seule) ; Docker Compose de développement (PostgreSQL, Mailpit) ; squelettes Spring Boot et React + Vite qui démarrent ; branche `main` protégée ; CI de base (tests, lint, SonarCloud) ; **socle du back** : architecture `core` / `engine`, gestion globale des erreurs, Spring Security (configuration de base, CORS, en-têtes de sécurité), Liquibase et tables de référence (`ref_*`), Spring Mail, contrat OpenAPI et génération du client TypeScript, Testcontainers et WireMock | \~28 |
 | **2** | 28 déc 2026 — 15 jan 2027 (3 semaines) | Environnement de production et socle du front | **Environnement de production** : VPS OVHcloud et playbook Ansible ; Docker Compose de production ; Caddy et HTTPS ; domaine et DNS (nom retenu, ADR-25) ; déploiement par la CI (GHCR, SSH, retour arrière automatique) ; sauvegardes PostgreSQL avec test de restauration ; Uptime Kuma et Sentry ; secrets et runbook `infra/README.md` ; **socle du front** : layouts, providers, routes protégées, i18n français et anglais, thème sombre, client API typé, composants du design system (7.8) avec leurs stories | \~28 |
 | **3** | 18 — 29 jan | Authentification (API et écrans) | inscription (16 ans, CGU) ; vérification de l'e-mail ; connexion, JWT et refresh tokens avec rotation ; mot de passe oublié et réinitialisation ; blocage et limitation de débit ; connexion avec Google (OAuth) ; e-mails transactionnels ; écrans de connexion, d'inscription, de vérification, de mot de passe oublié et de nouveau mot de passe ; bouton Google ; secrets OAuth, tests des règles (SPEC-1) et parcours de bout en bout 1 et 6 (6.8). **Authentification en production** | \~18 |
 | **4** | 1 — 12 fév | Création et modification d'un voyage | création, modification et suppression d'un voyage ; slug unique par propriétaire ; résolution de l'URL `/:username/:slug` ; droits par rôle (matrice 6.8) ; galerie des voyages (état vide compris), formulaire de création et de modification, page d'un voyage, suppression avec confirmation ; contrat OpenAPI et client TypeScript régénérés, données de test (fixtures) | \~16 |
@@ -1559,7 +1561,7 @@ Du 7 juin au 30 juin, une marge reste disponible pour les imprévus ; les \~12 p
 | --- | --- | --- | --- |
 | Brief validé | — | Fin mai 2026 | Wireframes responsive approuvés par toutes les parties (atteint) |
 | MVP interne | — | Fin septembre 2026 | Flow complet import → carte → timeline fonctionnel sur mobile et desktop (atteint) |
-| Socle & outillage prêts (repo, agents, environnement de développement, socle du back) | 1 | 25 déc 2026 | `just dev` lance toute la stack ; une PR de test passe la CI et la revue de l'agent `reviewer` ; l'API démarre sur une vraie base, le contrat OpenAPI et le client TypeScript se régénèrent, un test d'intégration passe avec Testcontainers |
+| Socle & outillage prêts (repo, agents, environnement de développement, socle du back) | 1 | 25 déc 2026 | la stack de développement démarre en suivant le `README.md` (Compose, API, web) ; une PR de test passe la CI et la revue de l'agent `reviewer` ; l'API démarre sur une vraie base, le contrat OpenAPI et le client TypeScript se régénèrent, un test d'intégration passe avec Testcontainers |
 | Environnement de production et socle du front prêts | 2 | 15 jan 2027 | Déploiement en HTTPS par la CI, retour arrière et restauration d'une sauvegarde testés ; le front déployé affiche une page en français et en anglais avec le thème sombre et les composants du design system |
 | Authentification en production (e-mail et Google) | 3 | 29 jan 2027 | Inscription, vérification, connexion, mot de passe oublié et connexion Google utilisables en production ; parcours de bout en bout 1 et 6 verts |
 | Création et modification d'un voyage | 4 | 12 fév 2027 | Un utilisateur crée, modifie et supprime un voyage depuis l'interface en production ; droits testés |
