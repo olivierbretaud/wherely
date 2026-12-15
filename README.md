@@ -6,16 +6,18 @@ Application de carnet de voyage : à partir des photos d'un voyage, l'applicatio
 
 ## Organisation du dépôt
 
-Monorepo d'applications indépendantes ([ADR-5](docs/adr/0005-monorepo-applications-independantes.md)) : chaque application s'installe, se teste et se construit depuis son propre dossier, sans outillage commun à la racine. Leur seul lien est le contrat OpenAPI, généré par l'API.
+Monorepo d'applications indépendantes (ADR-5) : chaque application s'installe, se teste et se construit depuis son propre dossier, sans outillage commun à la racine. Leur seul lien est le contrat OpenAPI, généré par l'API.
 
 ```txt
 apps/
   api/            backend Java / Spring Boot (Gradle), contrat openapi.json
   web/            front React + Vite (PWA), client TypeScript généré depuis le contrat
 infra/            Docker Compose, Caddy, Ansible, scripts d'exploitation
-docs/             cahier des charges, spécifications, ADR
+docs/             cahier des charges, spécifications, modèle de données
 .github/workflows CI déclenchée par chemins
 ```
+
+Les décisions d'architecture (ADR) sont tenues dans Notion : [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c).
 
 ## Prérequis
 

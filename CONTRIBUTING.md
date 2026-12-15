@@ -1,6 +1,6 @@
 # Contribuer à Wherely
 
-Ce guide reprend la section 7.7 du [cahier des charges](docs/spec.md), qui fait référence, et applique l'[ADR-13](docs/adr/0013-strategie-git-trunk-based.md). Toute modification se fait d'abord dans le cahier des charges.
+Ce guide reprend la section 7.7 du [cahier des charges](docs/spec.md), qui fait référence, et applique l'[ADR-13](https://app.notion.com/p/41eb1edbc9ba814ba100f70caf297261). Toute modification se fait d'abord dans le cahier des charges.
 
 > 🌿 Une seule branche durable : **main**. Toutes les tâches sont fusionnées dans `main` ; release-please tient à jour une PR de release qui regroupe les changements, et c'est sa fusion qui crée la version et déclenche le déploiement en production (ADR-13).
 
