@@ -1224,21 +1224,19 @@ apps/web/src/
 
 ```txt
 wherely/
-├── CLAUDE.md                  ← règles globales, carte du dépôt, renvoi aux CLAUDE.md des applications
+├── CLAUDE.md                  ← règles communes, carte du dépôt, commandes de chaque application
 ├── README.md                  ← démarrage : Compose, API, web
 ├── apps/
 │   ├── api/                   ← backend Spring Boot autonome (Gradle wrapper, core / engine)
 │   │   ├── openapi.json       ← contrat généré par ./gradlew generateOpenApiDocs, versionné
 │   │   ├── .env.example       ← modèle des variables locales de l'API, sans valeurs
-│   │   ├── Dockerfile
-│   │   └── CLAUDE.md
+│   │   └── Dockerfile
 │   ├── web/                   ← front React + Vite + PWA autonome
 │   │   ├── src/api/generated/ ← client TypeScript généré depuis ../api/openapi.json (pnpm gen:api)
 │   │   ├── package.json       ← dépendances, scripts, pnpm-lock.yaml propre à l'application
 │   │   ├── .env               ← valeurs publiques versionnées (VITE_BRAND_*) ; secrets locaux dans .env.local
 │   │   ├── biome.json, tsconfig.json
-│   │   ├── Dockerfile         ← construit depuis apps/web
-│   │   └── CLAUDE.md
+│   │   └── Dockerfile         ← construit depuis apps/web
 │   ├── mobile/                ← (évolution) application native Expo / React Native
 │   └── site/                  ← (évolution) site vitrine statique
 ├── infra/
@@ -1253,7 +1251,8 @@ wherely/
 │   ├── spec.md                ← cahier des charges (version Markdown)
 │   ├── database/              ← model.md (diagramme Mermaid) et schema/ (généré par tbls)
 │   └── specs/                 ← spécifications fonctionnelles validées (SPEC-xx-….md)
-├── .claude/
+├── .claude/                   ← outillage agentique, jamais dans apps/
+│   ├── rules/                 ← conventions par application (api.md, web.md), chargées selon le dossier modifié
 │   ├── settings.json          ← permissions partagées de l'agent
 │   ├── skills/                ← procédures réutilisables (nouveau module, changeset…)
 │   └── agents/                ← sous-agents spécialisés (revue de code…)
@@ -1270,7 +1269,7 @@ wherely/
 | --- | --- | --- |
 | Build backend | Gradle (wrapper dans `apps/api`) | Outil natif de l'écosystème Java |
 | Build front | pnpm dans `apps/web` (`package.json` et `pnpm-lock.yaml` propres à l'application) | Le front est la seule application JavaScript : un workspace à la racine n'apporterait rien |
-| Commandes | Celles de chaque outil : `./gradlew` dans `apps/api`, `pnpm` dans `apps/web`, `docker compose -f infra/docker-compose.dev.yml up` pour les services ; scripts d'exploitation dans `infra/scripts/` | Aucun outil commun à installer ; chaque `CLAUDE.md` liste les commandes de son application |
+| Commandes | Celles de chaque outil : `./gradlew` dans `apps/api`, `pnpm` dans `apps/web`, `docker compose -f infra/docker-compose.dev.yml up` pour les services ; scripts d'exploitation dans `infra/scripts/` | Aucun outil commun à installer ; le `CLAUDE.md` racine liste les commandes essentielles, `.claude/rules/` les détaille par application |
 | Orchestration | Aucun outil dédié | Deux applications indépendantes, CI déclenchée par chemins |
 | Contrat d'API | springdoc exporte `apps/api/openapi.json` (`./gradlew generateOpenApiDocs`), `openapi-typescript` génère `apps/web/src/api/generated/` (`pnpm gen:api`) | Le contrat appartient à l'API, le front le lit ; la CI échoue si la spécification ou le client généré ne sont pas à jour : pas de dérive entre front et back |
 
@@ -1278,13 +1277,13 @@ wherely/
 
 - **Application native** (`apps/mobile`, Expo / React Native) : génère son propre client depuis `apps/api/openapi.json` ; le partage de code avec la PWA (client, logique métier) sera réévalué dans un nouvel ADR à ce moment-là ; les composants d'interface ne sont pas partagés avec la PWA (rendus web et natif différents), seuls les types, la logique métier et les appels API le sont
 - **Site vitrine** (`apps/site`, générateur de site statique) : servi par Caddy sur le domaine principal `wherely.app`, qui redirige vers `app.wherely.app` en attendant ; aucun changement d'adresse pour l'application
-- Chaque nouvelle application est autonome : son propre `CLAUDE.md`, ses dépendances, son `Dockerfile` et son workflow CI déclenché par chemins
+- Chaque nouvelle application est autonome : ses dépendances, son `Dockerfile` et son workflow CI déclenché par chemins ; ses conventions pour l'agent vont dans `.claude/rules/`
 
 ### Règles du dépôt
 
 - Une branche et une pull request par tâche, avec des critères d'acceptation explicites
 - CI déclenchée par chemins (`paths`) : une modification du front ne relance pas les tests backend, et inversement
-- Un `CLAUDE.md` racine pour les règles communes, un par application pour les conventions spécifiques
+- Un `CLAUDE.md` racine pour les règles communes ; un fichier par application dans `.claude/rules/` pour les conventions spécifiques, limité à son dossier par `paths`
 - Aucun fichier `.env` à la racine : chaque application porte ses variables et leur modèle versionné (`apps/api/.env.example`, `apps/web/.env` sans secret, `infra/.env.example`)
 - Fichiers propres à chaque poste (`.claude/settings.local.json`, `.env` de l'API et d'`infra`, `.env.local` du front) exclus du dépôt via `.gitignore`
 - Chaque décision d'architecture importante est consignée dans un ADR : registre dans [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c) (25 ADR, dont trois au statut « Proposé »), seule source : les ADR ne sont pas recopiés dans le dépôt
@@ -1537,7 +1536,7 @@ Les étapes Discovery (avril à mai 2026) et MVP (juin à novembre 2026) sont te
 
 | Sprint | Dates | Objectif | Contenu | Points |
 | --- | --- | --- | --- | --- |
-| **1** | 7 — 25 déc 2026 (3 semaines) | Socle & outillage : repo, agents, environnement de développement et socle du back | Monorepo d'applications indépendantes (`apps/api`, `apps/web`, `infra`, `docs`, ADR-5) ; `CLAUDE.md` racine et par application ; dossier `.claude` (permissions, skills, sous-agents `reviewer` et `test-writer`, hooks de tests) ; serveurs MCP (Playwright, SonarQube, PostgreSQL en lecture seule) ; Docker Compose de développement (PostgreSQL, Mailpit) ; squelettes Spring Boot et React + Vite qui démarrent ; branche `main` protégée ; CI de base (tests, lint, SonarCloud) ; **socle du back** : architecture `core` / `engine`, gestion globale des erreurs, Spring Security (configuration de base, CORS, en-têtes de sécurité), Liquibase et tables de référence (`ref_*`), Spring Mail, contrat OpenAPI et génération du client TypeScript, Testcontainers et WireMock | \~28 |
+| **1** | 7 — 25 déc 2026 (3 semaines) | Socle & outillage : repo, agents, environnement de développement et socle du back | Monorepo d'applications indépendantes (`apps/api`, `apps/web`, `infra`, `docs`, ADR-5) ; `CLAUDE.md` racine ; dossier `.claude` (règles par application, permissions, skills, sous-agents `reviewer` et `test-writer`, hooks de tests) ; serveurs MCP (Playwright, SonarQube, PostgreSQL en lecture seule) ; Docker Compose de développement (PostgreSQL, Mailpit) ; squelettes Spring Boot et React + Vite qui démarrent ; branche `main` protégée ; CI de base (tests, lint, SonarCloud) ; **socle du back** : architecture `core` / `engine`, gestion globale des erreurs, Spring Security (configuration de base, CORS, en-têtes de sécurité), Liquibase et tables de référence (`ref_*`), Spring Mail, contrat OpenAPI et génération du client TypeScript, Testcontainers et WireMock | \~28 |
 | **2** | 28 déc 2026 — 15 jan 2027 (3 semaines) | Environnement de production et socle du front | **Environnement de production** : VPS OVHcloud et playbook Ansible ; Docker Compose de production ; Caddy et HTTPS ; domaine et DNS (nom retenu, ADR-25) ; déploiement par la CI (GHCR, SSH, retour arrière automatique) ; sauvegardes PostgreSQL avec test de restauration ; Uptime Kuma et Sentry ; secrets et runbook `infra/README.md` ; **socle du front** : layouts, providers, routes protégées, i18n français et anglais, thème sombre, client API typé, composants du design system (7.8) avec leurs stories | \~28 |
 | **3** | 18 — 29 jan | Authentification (API et écrans) | inscription (16 ans, CGU) ; vérification de l'e-mail ; connexion, JWT et refresh tokens avec rotation ; mot de passe oublié et réinitialisation ; blocage et limitation de débit ; connexion avec Google (OAuth) ; e-mails transactionnels ; écrans de connexion, d'inscription, de vérification, de mot de passe oublié et de nouveau mot de passe ; bouton Google ; secrets OAuth, tests des règles (SPEC-1) et parcours de bout en bout 1 et 6 (6.8). **Authentification en production** | \~18 |
 | **4** | 1 — 12 fév | Création et modification d'un voyage | création, modification et suppression d'un voyage ; slug unique par propriétaire ; résolution de l'URL `/:username/:slug` ; droits par rôle (matrice 6.8) ; galerie des voyages (état vide compris), formulaire de création et de modification, page d'un voyage, suppression avec confirmation ; contrat OpenAPI et client TypeScript régénérés, données de test (fixtures) | \~16 |

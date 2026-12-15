@@ -4,7 +4,7 @@ Ce guide reprend la section 7.7 du [cahier des charges](docs/spec.md), qui fait 
 
 > 🌿 Une seule branche durable : **main**. Toutes les tâches sont fusionnées dans `main` ; release-please tient à jour une PR de release qui regroupe les changements, et c'est sa fusion qui crée la version et déclenche le déploiement en production (ADR-13).
 
-> 🚧 Ce guide décrit le fonctionnement cible. Pas encore en place : la CI, la vérification du titre de PR et l'obligation d'une branche à jour (ticket « CI de base »), release-please (WHR-119), le `CLAUDE.md` racine, l'agent `reviewer` et le skill `/open-pr`.
+> 🚧 Ce guide décrit le fonctionnement cible. Pas encore en place : la CI, la vérification du titre de PR et l'obligation d'une branche à jour (ticket « CI de base »), release-please (WHR-119), l'agent `reviewer` et le skill `/open-pr`.
 
 ## Flux des branches
 
