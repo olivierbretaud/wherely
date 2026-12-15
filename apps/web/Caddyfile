@@ -1,0 +1,16 @@
+# Sert le build statique. HTTPS, domaines et en-têtes de sécurité : configuration de production (infra/).
+:80 {
+	root * /srv
+	encode zstd gzip
+
+	# Un fichier d'assets absent répond 404, jamais index.html
+	handle /assets/* {
+		file_server
+	}
+
+	# Toute autre route inconnue est gérée par l'application (SPA)
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}

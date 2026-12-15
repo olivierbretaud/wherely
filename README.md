@@ -22,7 +22,7 @@ docs/             cahier des charges, spécifications, ADR
 | Outil | Version |
 | --- | --- |
 | Java | 25 (LTS) |
-| Node.js | 24 ou plus |
+| Node.js | 24.15 ou plus (LTS) ; avec nvm : `nvm install` dans `apps/web` |
 | pnpm | 10 |
 | Docker + Docker Compose | récent |
 
@@ -42,15 +42,19 @@ L'API répond sur <http://localhost:8080/actuator/health>. Si le port 8080 est d
 
 Tests et build, depuis `apps/api` : `./gradlew build`. Image Docker, depuis la racine : `docker build apps/api`.
 
-### Front
+### Web
 
-> 🚧 À venir : le squelette du front n'existe pas encore. Une fois en place, il démarrera ainsi, depuis la racine :
+Dans un autre terminal, depuis la racine du dépôt :
 
 ```sh
 cd apps/web
 pnpm install
 pnpm dev
 ```
+
+Le front répond sur <http://localhost:5173>. Il n'appelle pas encore l'API.
+
+Vérifications, depuis `apps/web` : `pnpm lint`, `pnpm test` et `pnpm build`. Image Docker, depuis la racine : `docker build apps/web`.
 
 ## Configuration locale
 
