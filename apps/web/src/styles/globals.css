@@ -1,0 +1,20 @@
+/* Thème sombre par défaut (cahier des charges, 7.8) ; les autres tokens viendront avec le design system. */
+:root {
+  color-scheme: dark;
+  --color-background: #1e1b18;
+  --color-foreground: #e2e8f0;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  display: grid;
+  place-content: center;
+  min-height: 100dvh;
+  text-align: center;
+}

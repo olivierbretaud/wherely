@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+Dockerfile
+.dockerignore
+# .env (valeurs publiques) est nécessaire au build ; les valeurs locales ne doivent jamais y entrer
+.env.local
+.env.*.local
