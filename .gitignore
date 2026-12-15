@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# Valeurs publiques du front (VITE_BRAND_*), sans secret ; secrets locaux dans .env.local
+!apps/web/.env
 
 # Réglages locaux de l'agent (racine, apps/api, apps/web et tout sous-dossier)
 **/.claude/settings.local.json
@@ -10,7 +12,7 @@
 node_modules/
 .pnpm-store/
 
-# Build front (Vite) et packages
+# Build front (Vite)
 dist/
 dist-ssr/
 *.local
@@ -45,6 +47,3 @@ pnpm-debug.log*
 # Système
 .DS_Store
 Thumbs.db
-
-# Identité de marque locale (modèle versionné : brand.env.example)
-brand.env

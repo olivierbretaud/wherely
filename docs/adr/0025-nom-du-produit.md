@@ -1,6 +1,6 @@
 ---
 status: proposé
-date: 2026-11-20
+date: 2026-12-15
 domaine: Produit
 sections-cdc: "Identité (Communication)"
 source: https://app.notion.com/p/41eb1edbc9ba8198b1bcfdbfa2ff9126
@@ -19,6 +19,8 @@ Le nom **Wherely** pose trois problèmes relevés en novembre 2026 :
 - **Domaine :** `wherely.app` (GoDaddy, depuis avril 2025) et `wherely.com` sont déjà enregistrés par un tiers. Le domaine prévu dans le cahier des charges ne peut donc pas être acheté.
 
 Contrainte retenue : garder « Where » au début du nom, qui porte le sens du produit (le lieu d'une photo).
+
+Révision du 15 décembre 2026 : la version du 20 novembre 2026 regroupait l'identité de marque dans un fichier `brand.env` à la racine, abandonné avec le justfile (ADR-5) au profit de la configuration de chaque application.
 
 ## Options
 
@@ -76,4 +78,4 @@ Relevé du 20/11/2026 auprès des registres : Google (`.app`), Verisign (`.com`)
 
 Tant que ce choix est ouvert, ne pas acheter de domaine et ne pas publier de contenu de communication sous un nom définitif.
 
-L'identité de marque (nom, domaines, slogans, adresses) est externalisée dans un fichier `brand.env` versionné et sans secret, distinct du `.env` des secrets. Changer de nom ne demande alors que la modification de ce fichier, hors logo, icônes, dépôt GitHub et packages Java. Voir la tâche « Externaliser l'identité de marque dans brand.env » et la section correspondante de la page Identité.
+L'identité de marque (nom, domaines, slogans, adresses) n'est jamais écrite en dur : elle est lue depuis des variables `BRAND_*` (backend, Ansible, Caddy) et `VITE_BRAND_*` (front), versionnées sans secret dans la configuration de chaque application (cahier des charges, 7.3). Il n'y a pas de fichier commun à la racine : changer de nom revient à modifier les valeurs trouvées par `grep BRAND_`, hors logo, icônes, dépôt GitHub et packages Java. Voir la section correspondante de la page Identité.
