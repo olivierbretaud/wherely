@@ -26,7 +26,7 @@ Chaque décision d'architecture importante est consignée dans un ADR. Le regist
 | [ADR-10](0010-geocodage-photon-geonames.md) | Géocodage inverse avec Photon et secours GeoNames local | Backend | Accepté |
 | [ADR-11](0011-emails-transactionnels.md) | E-mails transactionnels : Mailpit, Gmail en beta privée, puis Scaleway TEM | Infra | Accepté |
 | [ADR-12](0012-authentification-jwt-refresh-argon2id.md) | Authentification : JWT court, refresh token avec rotation et Argon2id | Sécurité | Accepté |
-| [ADR-13](0013-strategie-git-staging-main.md) | Stratégie Git : branches staging et main | Organisation | Accepté |
+| [ADR-13](0013-strategie-git-trunk-based.md) | Stratégie Git : trunk-based sur main avec release-please | Organisation | Accepté |
 | [ADR-14](0014-nom-de-domaine-sous-domaines.md) | Nom de domaine wherely.app chez OVHcloud et sous-domaines | Infra | Accepté |
 | [ADR-15](0015-retrait-exif-transferts-hors-ue.md) | Retrait des EXIF avant stockage et encadrement des transferts hors UE | RGPD | Accepté |
 | [ADR-16](0016-documentation-schema-mermaid-tbls.md) | Documentation du schéma : diagramme Mermaid et tbls | Données | Accepté |

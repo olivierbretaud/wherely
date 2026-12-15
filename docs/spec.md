@@ -345,7 +345,7 @@ Les voyageurs accumulent des centaines de photos sans jamais les organiser de ma
 | Intégration backend | Controllers, sécurité, repositories, changesets Liquibase sur un vrai PostgreSQL | `@WebMvcTest`, `@DataJpaTest`, `@SpringBootTest`  • Testcontainers | Sur chaque PR |
 | Composants front | Rendu, interactions, états (chargement, vide, erreur), accessibilité | Storybook + addon Vitest, Testing Library | Sur chaque PR |
 | Contrat | Les réponses de l'API respectent `contracts/openapi.json` | Validation OpenAPI dans les tests d'intégration | Sur chaque PR |
-| Bout en bout | Parcours critiques dans un vrai navigateur | Playwright | Sur la PR de release (`staging` → `main`) |
+| Bout en bout | Parcours critiques dans un vrai navigateur | Playwright | Sur la PR de release de release-please |
 
 ### Parcours de bout en bout critiques
 
@@ -749,8 +749,8 @@ Réseau "internal" : api ⇄ postgres ⇄ backup   (internal: true, sans accès 
 
 ### Déploiement
 
-- À chaque fusion sur `staging` : CI complète (tests, lint, SonarCloud), sans déploiement
-- À chaque fusion sur `main` (PR de release depuis `staging`) : tests → build des images Docker → publication sur GitHub Container Registry → déploiement en production (voir 7.7)
+- À chaque fusion sur `main` : CI complète (tests, lint, SonarCloud), sans déploiement
+- À chaque release (fusion de la PR de release de release-please) : tests → build des images Docker → publication sur GitHub Container Registry → déploiement en production (voir 7.7)
 - **La CI pousse le déploiement** : après le build, GitHub Actions publie les images sur GHCR avec deux étiquettes (SHA du commit et version), puis se connecte au VPS en SSH avec une clé dédiée (secret GitHub, droits limités à l'utilisateur `deploy`)
 - Sur le VPS : `IMAGE_TAG=<sha> docker compose pull && docker compose up -d` ; Liquibase applique les changesets au démarrage du backend
 - Attente du healthcheck `/actuator/health` (2 minutes maximum) : en cas de succès, nettoyage des anciennes images (les 3 dernières sont conservées) ; en cas d'échec, **retour automatique à l'étiquette précédente** et alerte
@@ -1290,35 +1290,34 @@ wherely/
 
 ## 7.7 Stratégie Git : branches et pull requests
 
-> 🌿 Deux branches durables : **staging** (intégration) et **main** (production). Toutes les tâches sont fusionnées dans `staging` ; `main` ne reçoit que des pull requests venant de `staging`, et chaque fusion sur `main` déclenche le déploiement en production.
+> 🌿 Une seule branche durable : **main**. Toutes les tâches sont fusionnées dans `main` ; release-please tient à jour une PR de release qui regroupe les changements, et c'est sa fusion qui crée la version et déclenche le déploiement en production (ADR-13).
 
 ### Flux des branches
 
 ```txt
 feat/WHR-17-auth-login ──┐
-fix/WHR-52-exif-gps ─────┼── PR (squash) ──▶ staging ── PR de release (merge commit) ──▶ main ──▶ déploiement production
-chore/WHR-3-permissions ─┘                     │                                             │
-                                              CI complète                                tag vX.Y.Z + changelog
+fix/WHR-52-exif-gps ─────┼── PR (squash) ──▶ main ──▶ PR de release (release-please) ──▶ tag vX.Y.Z + changelog ──▶ déploiement production
+chore/WHR-3-permissions ─┘                    │                     │
+                                          CI complète        tests de bout en bout
 ```
 
 | Branche | Rôle | Reçoit | Déclenche |
 | --- | --- | --- | --- |
-| `main` | Production, toujours stable | Uniquement des PR depuis `staging` (et les correctifs urgents) | CI, build des images, déploiement sur le VPS, tag de version |
-| `staging` | Intégration des tâches terminées | PR des branches de tâche | CI complète (tests, lint, SonarCloud) |
+| `main` | Intégration des tâches terminées ; la production correspond au dernier tag | PR des branches de tâche et PR de release de release-please | CI complète (tests, lint, SonarCloud) ; mise à jour de la PR de release |
+| `release-please--branches--main` | PR de release tenue à jour par release-please | Commits générés par release-please (version, `CHANGELOG.md`) | Tests de bout en bout ; à la fusion : tag, release GitHub, build des images et déploiement sur le VPS |
 | Branches de tâche | Une tâche du backlog | Commits de développement | CI sur la PR |
 
 ### Nommage des branches de tâche
 
-Chaque branche part de `staging` et porte l'ID de la tâche du backlog.
+Chaque branche part de `main` et porte l'ID de la tâche du backlog.
 
 | Préfixe | Usage | Exemple |
 | --- | --- | --- |
 | `feat/` | Nouvelle fonctionnalité | `feat/WHR-17-auth-login` |
-| `fix/` | Correction de bug | `fix/WHR-52-exif-gps-nan` |
+| `fix/` | Correction de bug, y compris un correctif urgent de production | `fix/WHR-52-exif-gps-nan` |
 | `chore/` | Outillage, dépendances, CI | `chore/WHR-3-claude-permissions` |
 | `docs/` | Documentation, ADR | `docs/WHR-5-adr-liquibase` |
 | `refactor/` | Restructuration sans changement fonctionnel | `refactor/WHR-60-travel-service` |
-| `hotfix/` | Correctif urgent de production (part de `main`) | `hotfix/WHR-80-login-500` |
 
 ### Commits : Conventional Commits
 
@@ -1371,48 +1370,49 @@ BREAKING CHANGE: le champ startDate n'existe plus dans TravelDto, utiliser start
 
 **Outillage**
 
-- **commitlint** (`@commitlint/config-conventional`, types et portées ci-dessus) sur le hook `commit-msg`, installé automatiquement par le workspace pnpm
-- **Titre de PR vérifié en CI** : les PR vers `staging` sont fusionnées en squash, c'est donc le titre de la PR qui devient le commit final ; un workflow refuse tout titre non conforme
+- **commitlint** (`@commitlint/config-conventional`, types et portées ci-dessus) appliqué en CI au titre de PR (voir ci-dessous) ; plus de hook `commit-msg` local depuis la suppression du workspace pnpm (ADR-5)
+- **Titre de PR vérifié en CI** : les PR vers `main` sont fusionnées en squash, c'est donc le titre de la PR qui devient le commit final ; un workflow refuse tout titre non conforme
 - **release-please** lit l'historique de `main` pour calculer la version et générer `CHANGELOG.md` et la release GitHub
 - **Agent** : les règles sont rappelées dans le `CLAUDE.md` racine ; l'agent choisit le type et la portée, et le skill `/open-pr` génère un titre de PR conforme
 
-### Pull requests vers staging (tâches)
+### Pull requests de tâche (vers main)
 
 - Une tâche = une branche = une PR, idéalement moins de 400 lignes modifiées hors code généré
 - PR en brouillon (draft) tant que le travail est en cours
 - Modèle de PR (`.github/pull_request_template.md`) : lien vers la tâche WHR-xx, résumé, choix techniques, checklist (tests, contrat OpenAPI, traductions fr / en, story Storybook, changeset Liquibase, captures d'écran)
-- Conditions de fusion : CI verte (tests, lint, quality gate SonarCloud), revue par l'agent `reviewer` puis relecture humaine, discussions résolues, branche à jour avec `staging`
-- Fusion en **squash merge** (un commit propre par tâche), branche supprimée après fusion
+- Conditions de fusion : CI verte (tests, lint, quality gate SonarCloud), revue par l'agent `reviewer` puis relecture humaine, discussions résolues, branche à jour avec `main`
+- Fusion en **squash merge** (un commit propre par tâche), branche supprimée après fusion ; la fusion ne déploie pas
 
-### Pull requests de release (staging → main)
+### Pull request de release (release-please)
 
-- Ouverte depuis `staging` quand un ensemble de tâches est prêt à partir en production
-- Une vérification automatique refuse toute PR vers `main` dont la branche source n'est pas `staging` (ou `hotfix/*`)
-- Fusion en **merge commit** (et non en squash) pour conserver un historique commun entre `staging` et `main` et éviter les divergences
-- Après fusion : déploiement en production, puis release-please crée le tag SemVer (`v1.2.0`), le changelog et la release GitHub
+- Ouverte et mise à jour automatiquement par release-please à chaque fusion sur `main` : version calculée à partir des types de commit, `CHANGELOG.md` à jour
+- Les tests de bout en bout (Playwright) tournent sur cette PR
+- Fusionnée à la main quand l'ensemble des tâches est prêt à partir en production, en squash comme les autres PR
+- Après fusion : release-please crée le tag SemVer (`v1.2.0`) et la release GitHub ; la publication de la release déclenche le build des images et le déploiement en production
 
 ### Correctif urgent
 
-1. Branche `hotfix/WHR-xx-…` créée depuis `main`
-2. PR vers `main` (CI complète + relecture), fusion, déploiement et tag de patch (`v1.2.1`)
-3. Report immédiat de `main` dans `staging` pour que le correctif ne soit pas perdu
+1. Branche `fix/WHR-xx-…` créée depuis `main`
+2. PR vers `main` (CI complète + relecture), fusion en squash
+3. Fusion de la PR de release, qui contient alors le correctif (version de patch, `v1.2.1`) et le déploie
+4. Si `main` contient déjà des tâches qui ne doivent pas partir, les annuler par `revert` avant la release
 
-### Protection des branches (GitHub)
+### Protection de main (GitHub)
 
-| Règle | main | staging |
-| --- | --- | --- |
-| Push direct interdit (PR obligatoire) | ✅ | ✅ |
-| CI obligatoire (workflows api / web, quality gate SonarCloud) | ✅ | ✅ |
-| Relecture approuvée et discussions résolues | ✅ | ✅ |
-| Branche source limitée à `staging` ou `hotfix/*` | ✅ | — |
-| Force push et suppression de la branche interdits | ✅ | ✅ |
-| Méthode de fusion | Merge commit | Squash |
+| Règle | main |
+| --- | --- |
+| Push direct interdit (PR obligatoire) | ✅ |
+| CI obligatoire (workflows api / web, quality gate SonarCloud, titre de PR) | ✅ |
+| Relecture approuvée et discussions résolues | ✅ |
+| Branche à jour avec `main` avant fusion | ✅ |
+| Force push et suppression de la branche interdits | ✅ |
+| Méthode de fusion | Squash uniquement |
 
 ### Stratégie Git et développement agentique
 
-- L'agent crée sa branche depuis `staging` avec le bon nom, commite au format Conventional Commits et ouvre une PR en brouillon avec le modèle rempli
-- **Les fusions restent humaines**, vers `staging` comme vers `main`
-- Permissions de l'agent : `git push` soumis à confirmation, `git push --force` et tout push sur `main` ou `staging` interdits
+- L'agent crée sa branche depuis `main` avec le bon nom, commite au format Conventional Commits et ouvre une PR en brouillon avec le modèle rempli
+- **Les fusions restent humaines**, y compris celle de la PR de release
+- Permissions de l'agent : `git push` soumis à confirmation, `git push --force` et tout push sur `main` interdits
 - Un worktree par branche quand plusieurs agents travaillent en parallèle
 - Skill `/open-pr` : crée la branche, remplit le modèle de PR, lie la tâche du backlog et passe sa carte en « En revue »
 
@@ -1527,7 +1527,7 @@ Le projet suit un **Scrum allégé pour un développeur seul assisté d'agents**
 | Revue de sprint | Démonstration de ce qui fonctionne (en local, puis sur le VPS dès le sprint 2) face aux critères d'acceptation ; ce qui n'est pas terminé retourne au backlog, jamais compté à moitié |
 | Rétrospective | 30 minutes : ce qui a ralenti, ce que les agents ont mal fait ; les corrections vont dans `CLAUDE.md`, les skills ou les hooks |
 | Affinage du backlog | En continu ; la spécification de chaque fonctionnalité est validée avant le sprint où elle est codée (6.8) |
-| Définition de « terminé » | Tests écrits et passants, quality gate SonarCloud vert (6.7), revue par l'agent `reviewer`, fusion sur `staging`, documentation et spec à jour |
+| Définition de « terminé » | Tests écrits et passants, quality gate SonarCloud vert (6.7), revue par l'agent `reviewer`, fusion sur `main`, documentation et spec à jour |
 | Recalage | À chaque rétrospective, les sprints suivants sont ajustés à la vélocité réelle |
 
 Les étapes Discovery (avril à mai 2026) et MVP (juin à novembre 2026) sont terminées. Le développement de la v1.0 est découpé en 12 sprints, de décembre 2026 à juin 2027.
@@ -1536,7 +1536,7 @@ Les étapes Discovery (avril à mai 2026) et MVP (juin à novembre 2026) sont te
 
 | Sprint | Dates | Objectif | Contenu | Points |
 | --- | --- | --- | --- | --- |
-| **1** | 7 — 25 déc 2026 (3 semaines) | Socle & outillage : repo, agents, environnement de développement et socle du back | Monorepo (`apps`, `packages`, `contracts`, `infra`, `docs`) ; `CLAUDE.md` racine et par application ; dossier `.claude` (permissions, skills, sous-agents `reviewer` et `test-writer`, hooks de tests) ; serveurs MCP (Playwright, SonarQube, PostgreSQL en lecture seule) ; `justfile` ; `brand.env` ; Docker Compose de développement (PostgreSQL, Mailpit) ; squelettes Spring Boot et React + Vite qui démarrent ; branches `main` / `staging` ; CI de base (tests, lint, SonarCloud) ; **socle du back** : architecture `core` / `engine`, gestion globale des erreurs, Spring Security (configuration de base, CORS, en-têtes de sécurité), Liquibase et tables de référence (`ref_*`), Spring Mail, contrat OpenAPI et génération du client TypeScript, Testcontainers et WireMock | \~28 |
+| **1** | 7 — 25 déc 2026 (3 semaines) | Socle & outillage : repo, agents, environnement de développement et socle du back | Monorepo (`apps`, `packages`, `contracts`, `infra`, `docs`) ; `CLAUDE.md` racine et par application ; dossier `.claude` (permissions, skills, sous-agents `reviewer` et `test-writer`, hooks de tests) ; serveurs MCP (Playwright, SonarQube, PostgreSQL en lecture seule) ; `justfile` ; `brand.env` ; Docker Compose de développement (PostgreSQL, Mailpit) ; squelettes Spring Boot et React + Vite qui démarrent ; branche `main` protégée ; CI de base (tests, lint, SonarCloud) ; **socle du back** : architecture `core` / `engine`, gestion globale des erreurs, Spring Security (configuration de base, CORS, en-têtes de sécurité), Liquibase et tables de référence (`ref_*`), Spring Mail, contrat OpenAPI et génération du client TypeScript, Testcontainers et WireMock | \~28 |
 | **2** | 28 déc 2026 — 15 jan 2027 (3 semaines) | Environnement de production et socle du front | **Environnement de production** : VPS OVHcloud et playbook Ansible ; Docker Compose de production ; Caddy et HTTPS ; domaine et DNS (nom retenu, ADR-25) ; déploiement par la CI (GHCR, SSH, retour arrière automatique) ; sauvegardes PostgreSQL avec test de restauration ; Uptime Kuma et Sentry ; secrets et runbook `infra/README.md` ; **socle du front** : layouts, providers, routes protégées, i18n français et anglais, thème sombre, client API typé, composants du design system (7.8) avec leurs stories | \~28 |
 | **3** | 18 — 29 jan | Authentification (API et écrans) | inscription (16 ans, CGU) ; vérification de l'e-mail ; connexion, JWT et refresh tokens avec rotation ; mot de passe oublié et réinitialisation ; blocage et limitation de débit ; connexion avec Google (OAuth) ; e-mails transactionnels ; écrans de connexion, d'inscription, de vérification, de mot de passe oublié et de nouveau mot de passe ; bouton Google ; secrets OAuth, tests des règles (SPEC-1) et parcours de bout en bout 1 et 6 (6.8). **Authentification en production** | \~18 |
 | **4** | 1 — 12 fév | Création et modification d'un voyage | création, modification et suppression d'un voyage ; slug unique par propriétaire ; résolution de l'URL `/:username/:slug` ; droits par rôle (matrice 6.8) ; galerie des voyages (état vide compris), formulaire de création et de modification, page d'un voyage, suppression avec confirmation ; contrat OpenAPI et client TypeScript régénérés, données de test (fixtures) | \~16 |
