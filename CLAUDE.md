@@ -1,0 +1,42 @@
+# Wherely
+
+PWA de carnet de voyage : l'application lit les données EXIF des photos (GPS, date), reconstitue l'itinéraire sur une carte et une timeline, et partage le voyage avec ses membres. Le nom du produit est provisoire (ADR-25).
+
+## Carte du dépôt
+
+Monorepo d'applications indépendantes : chacune s'installe, se teste et se construit depuis son dossier. Aucun outillage, `package.json` ni `.env` à la racine.
+
+- `apps/api` : API REST, Java 25 et Spring Boot 4 (Gradle). Conventions : `.claude/rules/api.md`
+- `apps/web` : front React 19, TypeScript et Vite (pnpm). Conventions : `.claude/rules/web.md`
+- `infra` : Docker Compose de développement ; production à venir
+- `docs` : cahier des charges, spécifications, modèle de données
+- `.claude` : outillage de l'agent. `rules/` contient les conventions de chaque application, chargées quand on travaille dans son dossier. Aucun fichier destiné à l'agent dans `apps/`
+
+Seul lien prévu entre les deux applications : le contrat OpenAPI `apps/api/openapi.json`, généré par l'API et lu par le front (WHR-126, pas encore en place).
+
+## Commandes
+
+- Services (PostgreSQL, Mailpit), depuis la racine : `docker compose -f infra/docker-compose.dev.yml up -d`
+- API, dans `apps/api` : `./gradlew bootRun` ; tests : `./gradlew test` ; build complet : `./gradlew build`
+- Front, dans `apps/web` : `pnpm install`, `pnpm dev` ; tests : `pnpm test` ; lint : `pnpm lint` ; build : `pnpm build`
+
+Ports, prérequis et ports déjà pris : `README.md`.
+
+## Règles
+
+- Une tâche du backlog = une branche = une PR vers `main`, avec ses tests
+- Branche `<type>/WHR-xx-description` ; commits et titre de PR `<type>(<portée>): <description> [WHR-xx]`, en français. Types et portées : `CONTRIBUTING.md`
+- Aucun push sur `main`, aucun `push --force` ; les fusions sont faites par un humain
+- Avant de terminer : lancer les tests de chaque application modifiée, et `pnpm lint` pour le front
+- Tout nouveau comportement et tout bug corrigé a un test ; ne jamais affaiblir un test pour le faire passer
+- Ne jamais modifier un changeset Liquibase existant : en créer un nouveau
+- Le contrat OpenAPI fait foi : une modification de l'API met à jour le contrat et le client du front dans la même PR
+- Ne jamais lire ni modifier un fichier `.env`, sauf `apps/web/.env` et les `.env.example`, versionnés et sans secret. Ne jamais y écrire de secret
+- Nom, domaines et slogans du produit : toujours lus dans la configuration (`BRAND_*`, `VITE_BRAND_*`), jamais écrits en dur
+- Une fonctionnalité complexe (règles multiples, droits par rôle) ne se code pas sans spec validée dans `docs/specs/`
+
+## Où lire la suite
+
+- Besoins et architecture : `docs/spec.md` (volumineux : chercher la section utile ; 6.8 tests, 7.4 API, 7.5 front, 7.6 dépôt)
+- Décisions d'architecture (ADR) : uniquement dans Notion, base « ADR Wherely », par le serveur MCP Notion
+- Modèle de données : `docs/database/model.md`
