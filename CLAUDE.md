@@ -14,6 +14,14 @@ Monorepo d'applications indépendantes : chacune s'installe, se teste et se cons
 
 Seul lien prévu entre les deux applications : le contrat OpenAPI `apps/api/openapi.json`, généré par l'API et lu par le front (WHR-126, pas encore en place).
 
+## Architecture en bref
+
+- API, monolithe en couches (Controller → Service → Repository) : `core/<module>/` pour le métier (controller, service, dto, mapper), `engine/` pour le socle technique (entities, repositories, config, exceptions, pagination, utils)
+- Front, organisé par domaine : `src/components/<domaine>/` (pages, components, hooks), logique métier sans React dans `src/lib/`
+- État actuel : deux squelettes. L'API n'expose que `/actuator/health` et n'utilise pas encore PostgreSQL ; le front affiche une page avec le nom et le slogan. Un test par application, sans Docker ni base de données
+
+Cette section et les commandes ci-dessous suffisent pour une question générale sur l'architecture, le démarrage ou les tests : répondre directement, sans explorer le dépôt. Avant de modifier du code, lire les fichiers concernés.
+
 ## Commandes
 
 - Services (PostgreSQL, Mailpit), depuis la racine : `docker compose -f infra/docker-compose.dev.yml up -d`
