@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: api
+  config:
+    # Variables locales, facultatives : apps/api/.env (voir .env.example)
+    import: "optional:file:.env[.properties]"
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
