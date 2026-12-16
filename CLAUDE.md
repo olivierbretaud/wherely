@@ -12,7 +12,7 @@ Monorepo d'applications indépendantes : chacune s'installe, se teste et se cons
 - `docs` : cahier des charges, spécifications, modèle de données
 - `.claude` : outillage de l'agent. `rules/` contient les conventions de chaque application, chargées quand on travaille dans son dossier. Aucun fichier destiné à l'agent dans `apps/`
 
-Seul lien prévu entre les deux applications : le contrat OpenAPI `apps/api/openapi.json`, généré par l'API et lu par le front (WHR-126, pas encore en place).
+Seul lien prévu entre les deux applications : le contrat OpenAPI `apps/api/openapi.json`, généré par l'API et lu par le front. Après une modification d'endpoint : `./gradlew generateOpenApiDocs` dans `apps/api`, puis `pnpm gen:api` dans `apps/web`. Ne jamais modifier à la main `openapi.json` ni `apps/web/src/api/generated/`.
 
 ## Architecture en bref
 

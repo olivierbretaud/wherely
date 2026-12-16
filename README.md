@@ -59,6 +59,15 @@ Le front répond sur <http://localhost:5173>. Il n'appelle pas encore l'API.
 
 Vérifications, depuis `apps/web` : `pnpm lint`, `pnpm test` et `pnpm build`. Image Docker, depuis la racine : `docker build apps/web`.
 
+### Contrat OpenAPI
+
+Après une modification d'endpoint, régénérer le contrat puis les types du front, et commiter les deux fichiers. La CI échoue s'ils ne sont pas à jour.
+
+```sh
+(cd apps/api && ./gradlew generateOpenApiDocs)   # apps/api/openapi.json
+(cd apps/web && pnpm gen:api)                    # apps/web/src/api/generated/schema.ts
+```
+
 ## Configuration locale
 
 Aucun fichier `.env` à la racine : chaque application porte ses variables.
