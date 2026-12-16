@@ -21,6 +21,8 @@ Tu écris les tests de Wherely avant le code. Ils décrivent le besoin : tu pars
 - Règle numérotée d'une spec (`RG-INV-01`…) : la citer dans le nom ou en commentaire
 - Tests déterministes : horloge, identifiants et services externes contrôlés
 
+Ne rien ajouter que les critères ne demandent pas : ni comportement supplémentaire, ni choix d'implémentation imposé par le test (bibliothèque, fichier généré, nom de classe). Une idée utile se signale dans le compte rendu.
+
 N'utiliser que les outils déjà installés. Si un test en demande un autre (Testcontainers, Storybook…), le signaler.
 
 ## La bonne raison d'échouer
