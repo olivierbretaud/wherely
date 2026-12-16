@@ -1,0 +1,15 @@
+{
+  "name": "commitlint",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "lint:title": "commitlint",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0"
+  }
+}

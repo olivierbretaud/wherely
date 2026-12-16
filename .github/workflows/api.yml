@@ -1,0 +1,68 @@
+name: API
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  # Pas de filtre « paths » : le job api est obligatoire sur main, et GitHub attendrait sans fin
+  # un workflow non déclenché. Un job ignoré par une condition compte, lui, comme réussi.
+  changes:
+    name: api / changements
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      api: ${{ steps.diff.outputs.api }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # HEAD^1 : main pour une PR (commit de fusion), le commit précédent pour un push
+      - id: diff
+        run: |
+          status=0
+          git diff --quiet HEAD^1 HEAD -- apps/api .github/workflows/api.yml || status=$?
+          case $status in
+            0) echo "api=false" >>"$GITHUB_OUTPUT" ;;
+            1) echo "api=true" >>"$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+
+  api:
+    name: api
+    needs: changes
+    # Si la détection échoue, le job se lance quand même : il ne doit pas passer pour réussi
+    if: ${{ !cancelled() && needs.changes.outputs.api != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # historique complet, demandé par SonarCloud
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Build, tests et formatage (spotlessCheck)
+        run: ./gradlew build
+      # Les PR de forks n'ont pas accès au secret
+      - name: Analyse SonarCloud
+        if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: ./gradlew sonar -Dsonar.qualitygate.wait=${{ github.event_name == 'pull_request' }}
