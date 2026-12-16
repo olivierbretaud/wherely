@@ -57,6 +57,73 @@ expect "nouveau changeset autorisé" 0 "$(protect "$repo/$changes/003-trois.yaml
 expect "entrée illisible bloquée" 2 "$(echo '{}' | "$hooks/protect-files.sh" >/dev/null 2>&1; echo $?)"
 git checkout -q . && git clean -qfd
 
+echo "# guard-agents"
+guard_bash() { # agent, commande, dossier courant (racine par défaut)
+  jq -n --arg a "$1" --arg c "$2" --arg d "${3:-$repo}" \
+    '{agent_type: $a, tool_name: "Bash", cwd: $d, tool_input: {command: $c}}' | "$hooks/guard-agents.sh" 2>/dev/null
+  echo $?
+}
+guard_write() { # agent, fichier
+  jq -n --arg a "$1" --arg f "$2" '{agent_type: $a, tool_name: "Write", tool_input: {file_path: $f}}' |
+    "$hooks/guard-agents.sh" 2>/dev/null
+  echo $?
+}
+expect "conversation principale : libre" 0 "$(echo '{"tool_name":"Bash","tool_input":{"command":"touch x"}}' | "$hooks/guard-agents.sh"; echo $?)"
+expect "autre agent : libre" 0 "$(guard_bash Explore 'touch x')"
+expect "entrée illisible d'un agent bloquée" 2 "$(echo '{"agent_type"' | "$hooks/guard-agents.sh" 2>/dev/null; echo $?)"
+for c in 'git diff origin/main...HEAD' 'git diff --stat HEAD -- apps/api' 'git diff --cached -U10' 'git status --short' \
+  'git log --oneline -5' 'git log -p -n 3 -S OAuth -- apps/api' 'git log --oneline -SOAuth' 'git log -L1,5:README.md' \
+  'git show HEAD^:README.md' 'git show HEAD:apps/api/.env.example' 'git show HEAD:apps/web/.env' \
+  'git grep -n motif -- apps/web' 'git grep -rnE motif' 'git grep -n -C3 -e motif -- apps' 'git grep -n import.meta.env -- apps/web' \
+  'git grep -n /actuator/health -- apps/api' 'git ls-files -o --exclude-standard' 'git merge-base origin/main HEAD' \
+  'git rev-parse --show-toplevel' 'git log -1 --format=%h' 'git log --pretty=%an' 'git show -s HEAD' 'git show --no-patch HEAD' \
+  'git grep -n -A 3 motif -- apps' 'git status' 'git diff'; do
+  expect "reviewer : $c" 0 "$(guard_bash reviewer "$c")"
+done
+# Autres commandes, enchaînements, puis options qui écrivent, lancent un programme ou lisent un fichier ignoré
+for c in 'touch x' 'git' 'git commit -m x' 'git checkout .' 'git -c a.b=c diff' './gradlew test' 'cd apps/api && ./gradlew test' '' \
+  'git diff > x' 'git diff | tee x' 'git diff; touch x' 'git diff && touch x' 'git diff $(touch x)' 'git diff `touch x`' \
+  $'git diff\ntouch x' 'git diff "--output=x"' \
+  'git diff --output=x' 'git diff --output x' 'git diff --outp=x' 'git log --output=x' 'git show --output=x' \
+  'git diff --ext-diff' 'git log --ext-diff' 'git diff -Ox' 'git diff --no-index a b' 'git diff --inconnue' \
+  'git grep -Ovi motif' 'git grep -nOvi motif' 'git grep -lOrm motif' 'git grep --open-files-in-pager=vi motif' \
+  'git grep -f x' 'git grep -f.env x' 'git grep -nf.env x' 'git grep -f apps/api/.ENV x' 'git grep -f/etc/hosts x' \
+  'git grep -e motif -f x' 'git grep -e -f x' 'git grep -n motif -f x' 'git grep --no-index motif' 'git grep --no-exclude-standard motif' \
+  'git ls-files -X x' 'git ls-files --exclude-from=x' 'git rev-parse --parseopt' \
+  'git diff /dev/null b' 'git diff -- /etc/hosts' 'git diff ../x' 'git diff apps/../../x' 'git grep motif -- /etc/hosts' 'git grep motif ../x' \
+  'git show HEAD:apps/api/.env' 'git show HEAD:apps/api/.ENV' 'git show HEAD:apps/web/.env.local' 'git show HEAD:.env' \
+  'git grep motif -- .env' 'git diff a apps/api/.env' 'git grep -e motif .env' 'git grep -e motif /etc/hosts' \
+  'git log -1 --format=%GG' 'git log --format=%h%GS' 'git log --format=%+GG' 'git log --format=%-GK' 'git show --pretty=%GG HEAD' \
+  'git log -S --output=x' 'git log -n -- x' 'git grep -A -f x' "git diff -- $repo/README.md"; do
+  expect "reviewer refusé : ${c//$'\n'/ ⏎ }" 2 "$(guard_bash reviewer "$c")"
+done
+message=$(jq -n --arg c "git diff -- $repo/README.md" --arg d "$repo" \
+  '{agent_type: "reviewer", tool_name: "Bash", cwd: $d, tool_input: {command: $c}}' | "$hooks/guard-agents.sh" 2>&1)
+expect "chemin absolu dans le dépôt : message clair" oui "$([[ "$message" == *"chemin relatif"* ]] && echo oui || echo "$message")"
+expect "reviewer : aucune écriture" 2 "$(guard_write reviewer "$repo/apps/api/src/test/java/ATest.java")"
+expect "reviewer hors d'un dépôt refusé" 2 "$(guard_bash reviewer 'git diff a b' "$tmp")"
+for c in 'cd apps/api && ./gradlew test' 'cd apps/api && ./gradlew test --tests app.wherely.ATest --info' \
+  "cd $repo/apps/api && ./gradlew test" 'cd apps/web && pnpm test src/a.test.ts' 'cd apps/api && git diff HEAD' 'git diff HEAD'; do
+  expect "test-writer : ${c/$repo/…}" 0 "$(guard_bash test-writer "$c")"
+done
+expect "test-writer : déjà dans apps/api" 0 "$(guard_bash test-writer './gradlew test' "$repo/apps/api")"
+expect "test-writer : déjà dans apps/web" 0 "$(guard_bash test-writer 'pnpm test' "$repo/apps/web")"
+mkdir -p "$tmp/autre/apps/api" && git init -q "$tmp/autre"
+for c in 'cd apps/api && ./gradlew build' 'cd apps/api && ./gradlew test spotlessApply' 'cd apps/api && touch x' \
+  'cd apps/api && ./gradlew test && touch x' 'cd ../apps/api && ./gradlew test' "cd $tmp/autre/apps/api && ./gradlew test" \
+  "cd $tmp/autre/apps/api && git diff a b" 'cd apps && git diff' 'cd apps/api && git grep -f.env x' 'cd apps/web && pnpm add x' \
+  'cd apps/web && pnpm test --outputFile=x' 'cd apps/web && ./gradlew test' 'git commit -m x'; do
+  expect "test-writer refusé : ${c/$tmp/…}" 2 "$(guard_bash test-writer "$c")"
+done
+expect "test-writer : test Java dans un nouveau package" 0 "$(guard_write test-writer "$repo/apps/api/src/test/java/nouveau/ATest.java")"
+expect "test-writer : test TypeScript" 0 "$(guard_write test-writer "$repo/apps/web/src/lib/a.test.ts")"
+expect "test-writer : test de composant" 0 "$(guard_write test-writer "$repo/apps/web/src/A.test.tsx")"
+expect "test-writer : code Java refusé" 2 "$(guard_write test-writer "$repo/apps/api/src/main/java/A.java")"
+expect "test-writer : code TypeScript refusé" 2 "$(guard_write test-writer "$repo/apps/web/src/a.ts")"
+expect "test-writer : chemin avec .. refusé" 2 "$(guard_write test-writer "$repo/apps/api/src/test/../main/A.java")"
+expect "test-writer : configuration refusée" 2 "$(guard_write test-writer "$repo/apps/web/vite.config.ts")"
+expect "test-writer : hors du dépôt refusé" 2 "$(guard_write test-writer "$tmp/a.test.ts")"
+
 echo "# format"
 format() { # outils appelés, puis code de sortie
   : >"$tmp/calls"
