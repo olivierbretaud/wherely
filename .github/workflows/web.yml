@@ -60,6 +60,15 @@ jobs:
           cache: pnpm
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      # git status signale aussi un fichier non versionné, contrairement à git diff
+      - name: Client de l'API à jour
+        run: |
+          pnpm gen:api
+          if [ -n "$(git status --porcelain -- src/api/generated)" ]; then
+            git diff -- src/api/generated
+            echo "::error::src/api/generated n'est pas à jour : lancer pnpm gen:api dans apps/web."
+            exit 1
+          fi
       - run: pnpm lint
       - run: pnpm test:coverage
       - run: pnpm build

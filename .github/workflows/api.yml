@@ -60,6 +60,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Build, tests et formatage (spotlessCheck)
         run: ./gradlew build
+      # git status signale aussi un fichier non versionné, contrairement à git diff
+      - name: Contrat OpenAPI à jour
+        run: |
+          ./gradlew generateOpenApiDocs
+          if [ -n "$(git status --porcelain -- openapi.json)" ]; then
+            git diff -- openapi.json
+            echo "::error::openapi.json n'est pas à jour : lancer ./gradlew generateOpenApiDocs dans apps/api, puis pnpm gen:api dans apps/web."
+            exit 1
+          fi
       # Les PR de forks n'ont pas accès au secret
       - name: Analyse SonarCloud
         if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}

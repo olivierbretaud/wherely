@@ -13,6 +13,7 @@ React 19, TypeScript strict, Vite, Biome, Vitest. Toutes les commandes se lancen
 - `pnpm test` : tests ; un seul fichier : `pnpm test src/App.test.tsx`
 - `pnpm lint` : vérifie ; `pnpm format` : corrige
 - `pnpm build` : vérification des types et build
+- `pnpm gen:api` : régénère `src/api/generated/schema.ts` depuis `../api/openapi.json`
 - `docker build .` : image de production (Caddy)
 
 ## Organisation
@@ -42,4 +43,4 @@ Créer un dossier quand il reçoit son premier fichier, pas avant.
 
 ## Prévu, pas encore en place
 
-Le code se limite à une page qui affiche le nom et le slogan. N'existent pas encore : Tailwind, SCSS Modules, use-intl, Storybook, React Router, TanStack Query, PWA, client généré de l'API (`src/api/generated/`), et les dossiers ci-dessus sauf `src/styles/`. Les conventions ci-dessus s'appliquent dès qu'ils arrivent ; n'ajouter une dépendance que si la tâche le demande.
+Le code se limite à une page qui affiche le nom et le slogan. N'existent pas encore : Tailwind, SCSS Modules, use-intl, Storybook, React Router, TanStack Query, PWA, et les dossiers ci-dessus sauf `src/styles/`. Les conventions ci-dessus s'appliquent dès qu'ils arrivent ; n'ajouter une dépendance que si la tâche le demande.

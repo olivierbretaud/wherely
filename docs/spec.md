@@ -606,7 +606,7 @@ Front PWA en React + Vite, backend Java / Spring Boot, base PostgreSQL, médias 
 | Validation & DTO | Bean Validation (`@Valid`) + DTO / Payload avec Lombok + mappers dédiés | Contrats d'API explicites, séparation entités / API, moins de code répétitif |
 | Lecture EXIF serveur | metadata-extractor | Contrôle du GPS et de la date de prise de vue à l'upload |
 | E-mails | Spring Mail (SMTP) + Thymeleaf ; Mailpit en local, Gmail SMTP en beta privée, Scaleway Transactional Email à partir de la beta publique | E-mails transactionnels (vérification, invitations, réinitialisation) ; changement de fournisseur par simple configuration SMTP |
-| Documentation API | springdoc-openapi (Swagger UI) | Contrat OpenAPI, génération des types TypeScript du front (openapi-typescript / orval) |
+| Documentation API | springdoc-openapi, sans Swagger UI | Contrat OpenAPI, génération des types TypeScript du front (openapi-typescript) ; `/v3/api-docs` désactivé hors de la génération |
 | Tests & qualité backend | JUnit 5, AssertJ (assertions fluides), Mockito, `@WebMvcTest` (MockMvc) / `@DataJpaTest`, Testcontainers (PostgreSQL), WireMock, JaCoCo, SonarCloud | Tests d'intégration sur une vraie base, couverture et analyse de qualité en CI |
 | Formatage backend | Spotless (plugin Gradle) avec palantir-java-format ; `spotlessCheck` en CI, `spotlessApply` en local et dans le hook de formatage de l'agent | Formatage unique et automatique du Java, lignes de 120 caractères lisibles avec Spring, équivalent de Biome côté front |
 | ORM & base de données | Spring Data JPA (Hibernate) + PostgreSQL 16 auto-hébergé sur le VPS | Pool de connexions HikariCP, aucune limite de taille ni de connexions, données en Europe |
