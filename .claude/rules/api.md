@@ -11,7 +11,8 @@ Java 25, Spring Boot 4, Gradle (Kotlin DSL). Package racine : `app.wherely`. Tou
 
 - `./gradlew bootRun` : démarre l'API ; santé sur `/actuator/health`
 - `./gradlew test` : tests ; un seul : `./gradlew test --tests '*ApiApplicationTests'`
-- `./gradlew build` : compilation, tests et jar
+- `./gradlew build` : compilation, vérification du format, tests et jar
+- `./gradlew spotlessApply` : formate le Java (palantir-java-format) ; `./gradlew spotlessCheck` : vérifie
 - `docker build .` : image de production (sans les tests)
 
 Port 8080, modifiable par `SERVER_PORT` dans `.env` (chargé au démarrage, facultatif). Toute nouvelle variable est ajoutée à `.env.example`, sans valeur.
@@ -37,4 +38,4 @@ Port 8080, modifiable par `SERVER_PORT` dans `.env` (chargé au démarrage, facu
 
 ## Prévu, pas encore en place
 
-Le code se limite au démarrage, à `/actuator/health` et aux packages vides. N'existent pas encore : modules métier, `GlobalExceptionHandler`, politique de droits sur les voyages, Spring Data JPA, Liquibase, Spring Security, Lombok, Spring Mail, Testcontainers, génération d'`openapi.json`, Spotless. Les conventions ci-dessus s'appliquent dès qu'ils arrivent ; n'ajouter une dépendance que si la tâche le demande.
+Le code se limite au démarrage, à `/actuator/health` et aux packages vides. N'existent pas encore : modules métier, `GlobalExceptionHandler`, politique de droits sur les voyages, Spring Data JPA, Liquibase, Spring Security, Lombok, Spring Mail, Testcontainers et génération d'`openapi.json`. Les conventions ci-dessus s'appliquent dès qu'ils arrivent ; n'ajouter une dépendance que si la tâche le demande.
