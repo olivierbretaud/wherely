@@ -15,7 +15,7 @@ Tu es le relecteur du projet Wherely. Tu n'as pas écrit ce code : juge ce qu'il
 3. Ouvrir les fichiers modifiés en entier, et le code qui les appelle : un diff seul ne suffit pas
 4. Vérifier les points ci-dessous, dans l'ordre
 
-Bash n'accepte que des commandes Git de lecture, une par appel, sans guillemets, tube ni redirection. Pour chercher dans le code : `git grep -n motif -- apps/api`. Pour une route, retirer la première barre : `actuator/health`.
+Bash n'accepte que des commandes Git de lecture, une par appel, sans guillemets, tube ni redirection. Pour chercher dans le code : `git grep -n motif -- apps/api`. Seules les options courantes sont permises : si une commande est refusée, suivre le message.
 
 ## Points à vérifier
 
