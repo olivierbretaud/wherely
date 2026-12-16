@@ -77,7 +77,7 @@ for c in 'git diff origin/main...HEAD' 'git diff --stat HEAD -- apps/api' 'git s
 done
 for c in 'touch x' 'git commit -m x' 'git checkout .' 'git -c a.b=c diff' 'git diff > x' 'git diff | tee x' \
   'git diff; touch x' 'git diff && touch x' 'git diff $(touch x)' 'git diff `touch x`' $'git diff\ntouch x' \
-  'git diff --output=x' 'git diff --outp=x' 'git diff "--output=x"' 'git diff --ext-diff' 'git grep -Ovi motif' \
+  'git diff --output=x' 'git diff --outp=x' 'git diff --o=x' 'git grep --file=/etc/hosts motif' 'git grep --file=../x motif' 'git diff "--output=x"' 'git diff --ext-diff' 'git grep -Ovi motif' \
   'git grep --open-files-in-pager=vi motif' 'git diff --no-index a apps/api/.env' 'git diff /dev/null b' \
   'git show HEAD:apps/api/.env' './gradlew test' 'cd apps/api && ./gradlew test' ''; do
   expect "reviewer refusé : ${c//$'\n'/ ⏎ }" 2 "$(guard_bash reviewer "$c")"

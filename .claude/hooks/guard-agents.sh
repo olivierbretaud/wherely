@@ -74,8 +74,8 @@ if [[ "${words[0]}" == git ]]; then
     case "$word" in
       # Options qui écrivent un fichier, lancent un programme ou lisent hors des fichiers suivis
       # (Git accepte les options abrégées, d'où les préfixes)
-      --ou* | --ext* | --op* | -O* | --no-i* | --no-ex*) deny "option $word refusée." ;;
-      /* | ~* | ../* | */../*) deny "chemin hors du dépôt refusé : $word." ;;
+      --o=* | --ou* | --ext* | --op* | -O* | --no-i* | --no-ex*) deny "option $word refusée." ;;
+      /* | ~* | *=/* | *=~* | ../* | */../* | *=../* | */..) deny "chemin hors du dépôt refusé : $word." ;;
       *.env.example | *apps/web/.env) ;;
       *.env*) deny "les fichiers .env ne se lisent pas." ;;
     esac
