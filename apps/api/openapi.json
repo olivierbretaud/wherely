@@ -9,6 +9,48 @@
       "url": "/"
     }
   ],
-  "paths": {},
-  "components": {}
+  "paths": {
+    "/api/trials/{id}": {
+      "get": {
+        "operationId": "get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "trial-controller"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TrialDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
 }
