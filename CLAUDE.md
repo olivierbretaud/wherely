@@ -51,15 +51,23 @@ Ports, prérequis et ports déjà pris : `README.md`.
 - `deny` l'emporte sur `ask`, qui l'emporte sur `allow`. Seule exception : `Read(!chemin)`, placée après la règle `Read` qu'elle assouplit
 - Commande refusée : ne pas la contourner sous une autre forme, demander à l'utilisateur
 
+## Sous-agents
+
+Définis dans `.claude/agents/`. Ils ne voient pas la conversation : leur transmettre tout le contexte utile.
+
+- `test-writer` : avant l'implémentation d'une règle métier, d'un droit ou d'un endpoint. Lui donner les critères d'acceptation complets. Ses tests échouent tant que le code n'existe pas
+- `reviewer` : après l'implémentation, avant d'ouvrir la PR. Corriger les points bloquants, ou expliquer pourquoi ils ne s'appliquent pas
+
 ## Hooks de l'agent
 
 Scripts de `.claude/hooks/`, déclarés dans `.claude/settings.json`. Après une modification : `.claude/hooks/tests/run.sh`.
 
 - `protect-files.sh` : bloque la modification des `.env` protégés et des changesets déjà commités
+- `guard-agents.sh` : limite les sous-agents `reviewer` (lecture seule) et `test-writer` (fichiers de test seulement)
 - `format.sh` : formate après chaque Edit ou Write (Biome, Spotless). Spotless retire les imports inutilisés : ajouter un import Java en même temps que son usage, ou après
 - `run-tests.sh` : en fin de tâche, lance les tests des applications qui diffèrent de `main`
 
-Edit et Write seulement : les deux premiers ne voient pas les modifications faites par Bash.
+`protect-files.sh` et `format.sh` ne voient que Edit et Write, pas les modifications faites par Bash.
 
 ## Où lire la suite
 
