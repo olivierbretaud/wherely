@@ -1,3 +1,4 @@
+// Essai de la CI (WHR-131), à ne pas fusionner
 export function App() {
   return (
     <main>
