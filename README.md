@@ -14,7 +14,7 @@ apps/
   web/            front React + Vite (PWA), client TypeScript généré depuis le contrat
 infra/            Docker Compose, Caddy, Ansible, scripts d'exploitation
 docs/             cahier des charges, spécifications, modèle de données
-.github/workflows CI déclenchée par chemins
+.github/workflows CI : une vérification par application, et le titre de PR
 ```
 
 Les décisions d'architecture (ADR) sont tenues dans Notion : [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c).

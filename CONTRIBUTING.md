@@ -4,7 +4,7 @@ Ce guide reprend la section 7.7 du [cahier des charges](docs/spec.md), qui fait 
 
 > 🌿 Une seule branche durable : **main**. Toutes les tâches sont fusionnées dans `main` ; release-please tient à jour une PR de release qui regroupe les changements, et c'est sa fusion qui crée la version et déclenche le déploiement en production (ADR-13).
 
-> 🚧 Ce guide décrit le fonctionnement cible. Pas encore en place : la CI, la vérification du titre de PR et l'obligation d'une branche à jour (ticket « CI de base »), release-please (WHR-119), l'agent `reviewer` et le skill `/open-pr`.
+> 🚧 Ce guide décrit le fonctionnement cible. Pas encore en place : release-please (WHR-119), l'agent `reviewer` et le skill `/open-pr`.
 
 ## Flux des branches
 
@@ -84,7 +84,7 @@ BREAKING CHANGE: le champ startDate n'existe plus dans TravelDto, utiliser start
 
 ### Outillage
 
-- **commitlint** (`@commitlint/config-conventional`, types et portées ci-dessus) appliqué en CI au titre de PR (voir ci-dessous) ; plus de hook `commit-msg` local depuis la suppression du workspace pnpm (ADR-5)
+- **commitlint** (`@commitlint/config-conventional`, types et portées ci-dessus) appliqué en CI au titre de PR (voir ci-dessous), configuré et testé dans `.github/commitlint/` ; plus de hook `commit-msg` local depuis la suppression du workspace pnpm (ADR-5)
 - **Titre de PR vérifié en CI** : les PR vers `main` sont fusionnées en squash, c'est donc le titre de la PR qui devient le commit final ; un workflow refuse tout titre non conforme
 - **release-please** lit l'historique de `main` pour calculer la version et générer `CHANGELOG.md` et la release GitHub
 - **Agent** : les règles sont rappelées dans le `CLAUDE.md` racine ; l'agent choisit le type et la portée, et le skill `/open-pr` génère un titre de PR conforme

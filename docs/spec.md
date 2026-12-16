@@ -320,7 +320,7 @@ Les voyageurs accumulent des centaines de photos sans jamais les organiser de ma
 
 ### Organisation dans le monorepo
 
-- Deux projets SonarCloud : `wherely-api` et `wherely-web`, chacun analysé par son workflow GitHub Actions
+- Deux projets SonarCloud : `olivierbretaud_wherely_api` et `olivierbretaud_wherely_web`, chacun analysé par son workflow GitHub Actions
 - Rapports envoyés à SonarCloud : JaCoCo (XML) pour le backend, lcov (Vitest) pour le front
 - Quality gates et tableaux de bord séparés par application
 
@@ -328,7 +328,7 @@ Les voyageurs accumulent des centaines de photos sans jamais les organiser de ma
 
 - L'agent `reviewer` vérifie la couverture du nouveau code et l'absence de nouvelles issues avant l'ouverture d'une PR
 - **Analyse Sonar en local, connectée à SonarCloud** (aucun serveur Sonar local à maintenir) :
-  - **SonarQube for IDE** (extension IntelliJ / VS Code) en mode connecté aux projets `wherely-api` et `wherely-web` : retour immédiat dans l'éditeur, avec exactement les règles et le profil qualité de la CI
+  - **SonarQube for IDE** (extension IntelliJ / VS Code) en mode connecté aux projets `olivierbretaud_wherely_api` et `olivierbretaud_wherely_web` : retour immédiat dans l'éditeur, avec exactement les règles et le profil qualité de la CI
   - **Serveur MCP SonarQube officiel** pour Claude Code (conteneur Docker en stdio, déclaré dans `.mcp.json`) : l'agent consulte les issues et le quality gate de SonarCloud et les corrige avant d'ouvrir sa PR ; token utilisateur en variable d'environnement, jamais dans le dépôt
   - Un serveur SonarQube Community Build local (Docker) est écarté : 2 à 3 Go de RAM, règles à synchroniser à la main, sans bénéfice suffisant par rapport au mode connecté
 - Évolution possible : tests de mutation avec PIT sur le backend, pour mesurer la capacité réelle des tests à détecter les erreurs
@@ -1258,8 +1258,9 @@ wherely/
 │   ├── skills/                ← procédures réutilisables (nouveau module, changeset…)
 │   └── agents/                ← sous-agents spécialisés (revue de code…)
 ├── .github/workflows/
-│   ├── api.yml                ← déclenché si apps/api/** change
-│   ├── web.yml                ← déclenché si apps/web/** ou apps/api/openapi.json change
+│   ├── api.yml                ← build, tests et analyse si apps/api/** change ; sinon vérification ignorée
+│   ├── web.yml                ← idem si apps/web/** ou apps/api/openapi.json change
+│   ├── pr-title.yml           ← titre de PR vérifié par commitlint (.github/commitlint/)
 │   └── deploy.yml
 └── .gitignore
 ```
@@ -1371,7 +1372,7 @@ BREAKING CHANGE: le champ startDate n'existe plus dans TravelDto, utiliser start
 
 **Outillage**
 
-- **commitlint** (`@commitlint/config-conventional`, types et portées ci-dessus) appliqué en CI au titre de PR (voir ci-dessous) ; plus de hook `commit-msg` local depuis la suppression du workspace pnpm (ADR-5)
+- **commitlint** (`@commitlint/config-conventional`, types et portées ci-dessus) appliqué en CI au titre de PR (voir ci-dessous), configuré et testé dans `.github/commitlint/` ; plus de hook `commit-msg` local depuis la suppression du workspace pnpm (ADR-5)
 - **Titre de PR vérifié en CI** : les PR vers `main` sont fusionnées en squash, c'est donc le titre de la PR qui devient le commit final ; un workflow refuse tout titre non conforme
 - **release-please** lit l'historique de `main` pour calculer la version et générer `CHANGELOG.md` et la release GitHub
 - **Agent** : les règles sont rappelées dans le `CLAUDE.md` racine ; l'agent choisit le type et la portée, et le skill `/open-pr` génère un titre de PR conforme
