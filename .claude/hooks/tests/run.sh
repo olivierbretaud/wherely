@@ -76,7 +76,8 @@ for c in 'git diff origin/main...HEAD' 'git diff --stat HEAD -- apps/api' 'git d
   'git show HEAD^:README.md' 'git show HEAD:apps/api/.env.example' 'git show HEAD:apps/web/.env' \
   'git grep -n motif -- apps/web' 'git grep -rnE motif' 'git grep -n -C3 -e motif -- apps' 'git grep -n import.meta.env -- apps/web' \
   'git grep -n /actuator/health -- apps/api' 'git ls-files -o --exclude-standard' 'git merge-base origin/main HEAD' \
-  'git rev-parse --show-toplevel'; do
+  'git rev-parse --show-toplevel' 'git log -1 --format=%h' 'git log --pretty=%an' 'git show -s HEAD' 'git show --no-patch HEAD' \
+  'git grep -n -A 3 motif -- apps' 'git status' 'git diff'; do
   expect "reviewer : $c" 0 "$(guard_bash reviewer "$c")"
 done
 # Autres commandes, enchaînements, puis options qui écrivent, lancent un programme ou lisent un fichier ignoré
@@ -91,9 +92,14 @@ for c in 'touch x' 'git' 'git commit -m x' 'git checkout .' 'git -c a.b=c diff' 
   'git ls-files -X x' 'git ls-files --exclude-from=x' 'git rev-parse --parseopt' \
   'git diff /dev/null b' 'git diff -- /etc/hosts' 'git diff ../x' 'git diff apps/../../x' 'git grep motif -- /etc/hosts' 'git grep motif ../x' \
   'git show HEAD:apps/api/.env' 'git show HEAD:apps/api/.ENV' 'git show HEAD:apps/web/.env.local' 'git show HEAD:.env' \
-  'git grep motif -- .env' 'git diff a apps/api/.env'; do
+  'git grep motif -- .env' 'git diff a apps/api/.env' 'git grep -e motif .env' 'git grep -e motif /etc/hosts' \
+  'git log -1 --format=%GG' 'git log --format=%h%GS' 'git log --format=%+GG' 'git log --format=%-GK' 'git show --pretty=%GG HEAD' \
+  'git log -S --output=x' 'git log -n -- x' 'git grep -A -f x' "git diff -- $repo/README.md"; do
   expect "reviewer refusé : ${c//$'\n'/ ⏎ }" 2 "$(guard_bash reviewer "$c")"
 done
+message=$(jq -n --arg c "git diff -- $repo/README.md" --arg d "$repo" \
+  '{agent_type: "reviewer", tool_name: "Bash", cwd: $d, tool_input: {command: $c}}' | "$hooks/guard-agents.sh" 2>&1)
+expect "chemin absolu dans le dépôt : message clair" oui "$([[ "$message" == *"chemin relatif"* ]] && echo oui || echo "$message")"
 expect "reviewer : aucune écriture" 2 "$(guard_write reviewer "$repo/apps/api/src/test/java/ATest.java")"
 expect "reviewer hors d'un dépôt refusé" 2 "$(guard_bash reviewer 'git diff a b' "$tmp")"
 for c in 'cd apps/api && ./gradlew test' 'cd apps/api && ./gradlew test --tests app.wherely.ATest --info' \

@@ -72,6 +72,7 @@ read -r -a words <<<"$command"
 
 check_path() { # chemin ou révision
   case "$1" in
+    "$root" | "$root"/*) deny "chemin absolu refusé, même dans le dépôt : $1. Utiliser un chemin relatif au dossier courant." ;;
     /* | ~* | .. | ../* | */.. | */../* | *:../*) deny "chemin hors du dépôt refusé : $1." ;;
   esac
   shopt -s nocasematch # macOS ne distingue pas les majuscules dans les noms de fichiers
@@ -107,7 +108,9 @@ git_option() { # commande, option
       case "$2" in
         --oneline | --graph | --decorate | --all | --reverse | --merges | --no-merges | --first-parent) return 0 ;;
         --follow | --abbrev-commit | --max-count=* | --since=* | --until=* | --author=* | --grep=*) return 0 ;;
+        --*=*%G* | --*=*%[+-]G*) return 1 ;; # signatures : lance le programme gpg
         --format=* | --pretty=* | -L[0-9]*) return 0 ;;
+        -s | --no-patch) return 0 ;;
         -n) return 2 ;;
       esac
       ;;
