@@ -326,7 +326,7 @@ Les voyageurs accumulent des centaines de photos sans jamais les organiser de ma
 
 ### Qualité et développement agentique
 
-- L'agent `reviewer` vérifie la couverture du nouveau code et l'absence de nouvelles issues avant l'ouverture d'une PR
+- L'agent `reviewer` vérifie que chaque nouveau comportement a un test ; la couverture et les nouvelles issues sont contrôlées par le quality gate en CI, puis aussi par l'agent quand le serveur MCP SonarQube sera en place (WHR-114)
 - **Analyse Sonar en local, connectée à SonarCloud** (aucun serveur Sonar local à maintenir) :
   - **SonarQube for IDE** (extension IntelliJ / VS Code) en mode connecté aux projets `olivierbretaud_wherely_api` et `olivierbretaud_wherely_web` : retour immédiat dans l'éditeur, avec exactement les règles et le profil qualité de la CI
   - **Serveur MCP SonarQube officiel** pour Claude Code (conteneur Docker en stdio, déclaré dans `.mcp.json`) : l'agent consulte les issues et le quality gate de SonarCloud et les corrige avant d'ouvrir sa PR ; token utilisateur en variable d'environnement, jamais dans le dépôt

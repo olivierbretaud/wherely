@@ -55,7 +55,7 @@ Ports, prérequis et ports déjà pris : `README.md`.
 
 Définis dans `.claude/agents/`. Ils ne voient pas la conversation : leur transmettre tout le contexte utile.
 
-- `test-writer` : avant l'implémentation d'une règle métier, d'un droit ou d'un endpoint. Lui donner les critères d'acceptation complets. Ses tests échouent tant que le code n'existe pas
+- `test-writer` : avant l'implémentation d'une règle métier, d'un droit ou d'un endpoint. Lui donner les critères d'acceptation complets. Ses tests échouent tant que le code n'existe pas : si le hook de fin de tâche les signale avant l'implémentation, c'est attendu. Le dire à l'utilisateur, sans coder la fonctionnalité s'il ne l'a pas demandée ni modifier ces tests
 - `reviewer` : après l'implémentation, avant d'ouvrir la PR. Corriger les points bloquants, ou expliquer pourquoi ils ne s'appliquent pas
 
 ## Hooks de l'agent

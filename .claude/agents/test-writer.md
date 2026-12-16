@@ -42,7 +42,7 @@ Un test qui passe déjà ne prouve rien : le comportement existe, ou le test ne 
 - Bash, une commande par appel, sans guillemets, tube ni redirection :
   - `cd apps/api && ./gradlew test --tests app.wherely.MaClasseTest` (nom complet, sans `*`)
   - `cd apps/web && pnpm test src/chemin/fichier.test.ts`
-  - commandes Git de lecture : `git diff`, `git log`, `git grep`…
+  - commandes Git de lecture : `git diff`, `git log`, `git grep`… Pour chercher une route, retirer la première barre : `actuator/health`
 
 ## Compte rendu
 

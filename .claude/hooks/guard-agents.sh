@@ -73,11 +73,12 @@ if [[ "${words[0]}" == git ]]; then
   for word in "${words[@]:2}"; do
     case "$word" in
       # Options qui écrivent un fichier, lancent un programme ou lisent hors des fichiers suivis
-      # (Git accepte les options abrégées, d'où les préfixes)
-      --o=* | --ou* | --ext* | --op* | -O* | --no-i* | --no-ex*) deny "option $word refusée." ;;
-      /* | ~* | *=/* | *=~* | ../* | */../* | *=../* | */..) deny "chemin hors du dépôt refusé : $word." ;;
+      # (Git accepte les options abrégées, d'où les préfixes, et les options courtes collées :
+      # -nOrm vaut -n -O rm, qui lance rm)
+      --o=* | --ou* | --ext* | --op* | -[!-]*O* | -O* | --no-i* | --no-ex*) deny "option $word refusée." ;;
+      /* | ~* | *=/* | *=~* | ../* | */../* | *=../* | */..) deny "chemin hors du dépôt refusé : $word. Pour chercher une route, retirer la première barre : actuator/health." ;;
       *.env.example | *apps/web/.env) ;;
-      *.env*) deny "les fichiers .env ne se lisent pas." ;;
+      .env | .env.* | *[/:=].env | *[/:=].env.*) deny "les fichiers .env ne se lisent pas." ;;
     esac
   done
   exit 0

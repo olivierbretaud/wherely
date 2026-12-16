@@ -72,14 +72,15 @@ expect "conversation principale : libre" 0 "$(echo '{"tool_name":"Bash","tool_in
 expect "autre agent : libre" 0 "$(guard_bash Explore 'touch x')"
 expect "entrée illisible d'un agent bloquée" 2 "$(echo '{"agent_type"' | "$hooks/guard-agents.sh" 2>/dev/null; echo $?)"
 for c in 'git diff origin/main...HEAD' 'git diff --stat HEAD -- apps/api' 'git status --short' \
-  'git log --oneline -5' 'git show HEAD^:README.md' 'git grep -n motif -- apps/web'; do
+  'git log --oneline -5' 'git show HEAD^:README.md' 'git grep -n motif -- apps/web' \
+  'git grep -n import.meta.env -- apps/web' 'git grep -n actuator/health -- apps/api' 'git show HEAD:apps/api/.env.example'; do
   expect "reviewer : $c" 0 "$(guard_bash reviewer "$c")"
 done
 for c in 'touch x' 'git commit -m x' 'git checkout .' 'git -c a.b=c diff' 'git diff > x' 'git diff | tee x' \
   'git diff; touch x' 'git diff && touch x' 'git diff $(touch x)' 'git diff `touch x`' $'git diff\ntouch x' \
-  'git diff --output=x' 'git diff --outp=x' 'git diff --o=x' 'git grep --file=/etc/hosts motif' 'git grep --file=../x motif' 'git diff "--output=x"' 'git diff --ext-diff' 'git grep -Ovi motif' \
+  'git diff --output=x' 'git diff --outp=x' 'git diff --o=x' 'git grep --file=/etc/hosts motif' 'git grep --file=../x motif' 'git diff "--output=x"' 'git diff --ext-diff' 'git grep -Ovi motif' 'git grep -nOvi motif' 'git grep -lOrm motif' 'git grep -inOrm motif' \
   'git grep --open-files-in-pager=vi motif' 'git diff --no-index a apps/api/.env' 'git diff /dev/null b' \
-  'git show HEAD:apps/api/.env' './gradlew test' 'cd apps/api && ./gradlew test' ''; do
+  'git show HEAD:apps/api/.env' 'git show HEAD:apps/web/.env.local' 'git show HEAD:.env' 'git grep motif -- .env' './gradlew test' 'cd apps/api && ./gradlew test' ''; do
   expect "reviewer refusé : ${c//$'\n'/ ⏎ }" 2 "$(guard_bash reviewer "$c")"
 done
 expect "reviewer : aucune écriture" 2 "$(guard_write reviewer "$repo/apps/api/src/test/java/ATest.java")"
