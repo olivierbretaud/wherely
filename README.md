@@ -27,6 +27,7 @@ Les décisions d'architecture (ADR) sont tenues dans Notion : [Décisions d'arch
 | Node.js | 24.15 ou plus (LTS) ; avec nvm : `nvm install` dans `apps/web` |
 | pnpm | 10 |
 | Docker + Docker Compose | récent |
+| jq | récent, pour les hooks de Claude Code uniquement ; fourni avec macOS récent, sinon `brew install jq` ou `apt install jq` |
 
 ## Démarrage
 
