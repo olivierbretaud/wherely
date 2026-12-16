@@ -70,3 +70,5 @@ Aucun fichier `.env` à la racine : chaque application porte ses variables.
 | `infra/.env.example` | Modèle des secrets de production | `/opt/wherely/.env` sur le serveur |
 
 `.claude/settings.local.json` est aussi propre à chaque poste et n'est jamais versionné.
+
+<!-- Essai de la CI (WHR-131), à ne pas fusionner -->
