@@ -41,9 +41,9 @@ cd apps/api
 ./gradlew bootRun                                     # API
 ```
 
-L'API répond sur <http://localhost:8080/actuator/health>. Si le port 8080 est déjà pris, définir `SERVER_PORT` dans `apps/api/.env`. Si le port 5432 est déjà pris, préfixer la commande Compose par un autre port : `POSTGRES_PORT=5433 docker compose …`. Les e-mails de développement sont visibles dans Mailpit : <http://localhost:8025>.
+L'API répond sur <http://localhost:8080/actuator/health>. Si le port 8080 est déjà pris, définir `SERVER_PORT` dans `apps/api/.env`. Si le port 5432 est déjà pris, préfixer la commande Compose par un autre port, `POSTGRES_PORT=5433 docker compose …`, et définir la même valeur dans `apps/api/.env`. Au démarrage, l'API applique les changesets Liquibase à la base. Les e-mails de développement sont visibles dans Mailpit : <http://localhost:8025>.
 
-Tests et build, depuis `apps/api` : `./gradlew build`. Image Docker, depuis la racine : `docker build apps/api`.
+Tests et build, depuis `apps/api` : `./gradlew build`. Docker doit tourner : les tests démarrent leur propre PostgreSQL. Image Docker, depuis la racine : `docker build apps/api`.
 
 ### Web
 
@@ -61,7 +61,7 @@ Vérifications, depuis `apps/web` : `pnpm lint`, `pnpm test` et `pnpm build`. Im
 
 ### Contrat OpenAPI
 
-Après une modification d'endpoint, régénérer le contrat puis les types du front, et commiter les deux fichiers. La CI échoue s'ils ne sont pas à jour.
+Après une modification d'endpoint, régénérer le contrat puis les types du front, et commiter les deux fichiers. La CI échoue s'ils ne sont pas à jour. PostgreSQL doit être démarré, comme pour lancer l'API.
 
 ```sh
 (cd apps/api && ./gradlew generateOpenApiDocs)   # apps/api/openapi.json
@@ -74,7 +74,7 @@ Aucun fichier `.env` à la racine : chaque application porte ses variables.
 
 | Fichier versionné | Rôle | Fichier local, jamais versionné |
 | --- | --- | --- |
-| `apps/api/.env.example` | Modèle des variables de l'API, sans valeurs | `apps/api/.env` |
+| `apps/api/.env.example` | Modèle des variables de l'API, avec des valeurs fictives | `apps/api/.env` |
 | `apps/web/.env` | Valeurs publiques du front (`VITE_BRAND_*`), sans secret | `apps/web/.env.local` |
 | `infra/.env.example` | Modèle des secrets de production | `/opt/wherely/.env` sur le serveur |
 

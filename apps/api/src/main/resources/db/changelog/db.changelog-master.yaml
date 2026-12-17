@@ -1,0 +1,6 @@
+# Changelog maître : la liste des changesets, dans leur ordre d'application.
+# Un changeset commité ne se modifie plus : en créer un nouveau et l'ajouter à la fin.
+databaseChangeLog:
+  - include:
+      file: changes/001-create-ref-locale.yaml
+      relativeToChangelogFile: true

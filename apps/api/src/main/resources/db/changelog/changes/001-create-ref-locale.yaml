@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-ref-locale
+      author: wherely
+      changes:
+        - createTable:
+            tableName: ref_locale
+            remarks: Langues de l'interface
+            columns:
+              - column:
+                  name: code
+                  type: text
+                  remarks: Code de la langue (ISO 639-1), stocké tel quel dans les tables qui l'utilisent
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_ref_locale
+                    nullable: false
+              - column:
+                  name: sort_order
+                  type: int
+                  remarks: Ordre d'affichage
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_active
+                  type: boolean
+                  defaultValueBoolean: true
+                  remarks: Faux pour une valeur retirée mais encore utilisée
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: text
+                  remarks: Documentation de la valeur, non affichée dans l'interface
+                  constraints:
+                    nullable: false
+        - insert:
+            tableName: ref_locale
+            columns:
+              - column: { name: code, value: fr }
+              - column: { name: sort_order, valueNumeric: 1 }
+              - column: { name: description, value: Français }
+        - insert:
+            tableName: ref_locale
+            columns:
+              - column: { name: code, value: en }
+              - column: { name: sort_order, valueNumeric: 2 }
+              - column: { name: description, value: Anglais }
