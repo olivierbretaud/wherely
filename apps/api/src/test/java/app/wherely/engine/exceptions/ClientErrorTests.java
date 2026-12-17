@@ -174,6 +174,14 @@ class ClientErrorTests {
     }
 
     @Test
+    void parameterAndBodyAreRejectedTogether() {
+        var result = post("/test-client-errors/parameter-and-body?page=0", "{\"name\": \" \"}");
+
+        assertProblem(result, 400, "validation_failed");
+        assertErrors(result, Map.of("field", "page", "code", "min"), Map.of("field", "name", "code", "not_blank"));
+    }
+
+    @Test
     void elementsOfAListParameterAreListedWithTheirIndex() {
         var result = mockMvc.get()
                 .uri("/test-client-errors/tags")
@@ -232,6 +240,9 @@ class ClientErrorTests {
 
         @PostMapping(path = "/test-client-errors/periods", consumes = MediaType.APPLICATION_JSON_VALUE)
         void periods(@Valid @RequestBody List<TestPeriod> periods) {}
+
+        @PostMapping(path = "/test-client-errors/parameter-and-body", consumes = MediaType.APPLICATION_JSON_VALUE)
+        void parameterAndBody(@RequestParam @Min(1) int page, @Valid @RequestBody TestItem item) {}
 
         @GetMapping("/test-client-errors/tags")
         void tags(@RequestParam List<@NotBlank String> tags) {}
