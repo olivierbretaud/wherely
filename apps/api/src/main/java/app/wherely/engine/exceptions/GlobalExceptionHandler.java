@@ -17,6 +17,7 @@ import org.springframework.validation.method.ParameterErrors;
 import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
@@ -56,6 +57,10 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException exception, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        // Paramètres regroupés dans un objet : un mauvais type se traite comme pour un paramètre simple
+        if (exception.getFieldErrors().stream().anyMatch(FieldError::isBindingFailure)) {
+            return handleExceptionInternal(exception, null, headers, status, request);
+        }
         var violations = exception.getAllErrors().stream()
                 .map(GlobalExceptionHandler::violation)
                 .toList();
@@ -135,8 +140,14 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                     .map(GlobalExceptionHandler::violation)
                     .map(violation -> violation.inElement(index));
         }
-        var parameter = result.getMethodParameter().getParameterName() + index;
-        return result.getResolvableErrors().stream().map(error -> FieldViolation.of(parameter, error));
+        var parameter = result.getMethodParameter();
+        if (parameter.hasParameterAnnotation(RequestBody.class)) {
+            // Le corps n'a pas de nom pour l'appelant : celui de la variable Java ne doit pas sortir
+            return result.getResolvableErrors().stream()
+                    .map(error -> FieldViolation.of(null, error).inElement(index));
+        }
+        var field = parameter.getParameterName() + index;
+        return result.getResolvableErrors().stream().map(error -> FieldViolation.of(field, error));
     }
 
     private static FieldViolation violation(ObjectError error) {

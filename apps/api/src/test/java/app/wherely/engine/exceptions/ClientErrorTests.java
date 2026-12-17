@@ -9,6 +9,7 @@ import jakarta.validation.Payload;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.lang.annotation.ElementType;
@@ -123,6 +124,16 @@ class ClientErrorTests {
                 .exchange();
 
         assertProblem(unknownRoute, 404, "not_found");
+        assertInstance(unknownRoute, "about:blank");
+    }
+
+    @Test
+    void instanceIsTheRequestedPath() {
+        var unknownRoute = mockMvc.get().uri("/inconnu/a b?page=1").exchange();
+        var businessError = mockMvc.get().uri("/test-client-errors/missing/abc").exchange();
+
+        assertInstance(unknownRoute, "/inconnu/a%20b");
+        assertInstance(businessError, "/test-client-errors/missing/abc");
     }
 
     @Test
@@ -182,6 +193,40 @@ class ClientErrorTests {
     }
 
     @Test
+    void ruleOnAWholeListBodyHasNoField() {
+        var result = post("/test-client-errors/names", "[]");
+
+        assertProblem(result, 400, "validation_failed");
+        assertErrors(result, Map.of("code", "not_empty"));
+    }
+
+    @Test
+    void simpleElementsOfAListBodyAreListedByTheirIndexAlone() {
+        var result = post("/test-client-errors/names", "[\"a\", \" \"]");
+
+        assertProblem(result, 400, "validation_failed");
+        assertErrors(result, Map.of("field", "[1]", "code", "not_blank"));
+    }
+
+    @Test
+    void wronglyTypedParameterInAnObjectReturns400LikeASimpleOne() {
+        var result =
+                mockMvc.get().uri("/test-client-errors/filter?page=abc&size=0").exchange();
+
+        assertProblem(result, 400, "malformed_request");
+        assertThat(result).bodyJson().doesNotHavePath("$.errors");
+    }
+
+    @Test
+    void rejectedParameterInAnObjectIsListedLikeAField() {
+        var result =
+                mockMvc.get().uri("/test-client-errors/filter?page=1&size=0").exchange();
+
+        assertProblem(result, 400, "validation_failed");
+        assertErrors(result, Map.of("field", "size", "code", "min"));
+    }
+
+    @Test
     void elementsOfAListParameterAreListedWithTheirIndex() {
         var result = mockMvc.get()
                 .uri("/test-client-errors/tags")
@@ -216,6 +261,10 @@ class ClientErrorTests {
         assertThat(result).bodyJson().extractingPath("$.code").isEqualTo(code);
     }
 
+    private static void assertInstance(MvcTestResult result, String instance) {
+        assertThat(result).bodyJson().extractingPath("$.instance").isEqualTo(instance);
+    }
+
     private static void assertErrors(MvcTestResult result, Object... errors) {
         assertThat(result).bodyJson().extractingPath("$.errors").asArray().containsExactlyInAnyOrder(errors);
     }
@@ -244,6 +293,12 @@ class ClientErrorTests {
         @PostMapping(path = "/test-client-errors/parameter-and-body", consumes = MediaType.APPLICATION_JSON_VALUE)
         void parameterAndBody(@RequestParam @Min(1) int page, @Valid @RequestBody TestItem item) {}
 
+        @PostMapping(path = "/test-client-errors/names", consumes = MediaType.APPLICATION_JSON_VALUE)
+        void names(@RequestBody @NotEmpty List<@NotBlank String> names) {}
+
+        @GetMapping("/test-client-errors/filter")
+        void filter(@Valid TestFilter filter) {}
+
         @GetMapping("/test-client-errors/tags")
         void tags(@RequestParam List<@NotBlank String> tags) {}
 
@@ -269,6 +324,8 @@ class ClientErrorTests {
             @Size(max = 5) @Pattern(regexp = "[a-z]*") String code) {}
 
     record TestItem(@NotBlank String name) {}
+
+    record TestFilter(int page, @Min(1) int size) {}
 
     @OrderedPeriod
     record TestPeriod(int start, int end) {}
