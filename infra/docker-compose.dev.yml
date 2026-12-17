@@ -10,6 +10,7 @@ services:
       POSTGRES_USER: wherely
       POSTGRES_PASSWORD: wherely
     ports:
+      # Autre port : POSTGRES_PORT dans infra/.env, lu aussi par l'API (README.md, « Dépannage »)
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data

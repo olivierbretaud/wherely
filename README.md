@@ -41,7 +41,7 @@ cd apps/api
 ./gradlew bootRun                                     # API
 ```
 
-L'API répond sur <http://localhost:8080/actuator/health>. Si le port 8080 est déjà pris, définir `SERVER_PORT` dans `apps/api/.env`. Si le port 5432 est déjà pris, préfixer la commande Compose par un autre port, `POSTGRES_PORT=5433 docker compose …`, et définir la même valeur dans `apps/api/.env`. Au démarrage, l'API applique les changesets Liquibase à la base. Les e-mails de développement sont visibles dans Mailpit : <http://localhost:8025>.
+L'API répond sur <http://localhost:8080/actuator/health>. Si le port 8080 est déjà pris, définir `SERVER_PORT` dans `apps/api/.env`. Si le port 5432 est déjà pris, voir [Dépannage](#dépannage). Au démarrage, l'API applique les changesets Liquibase à la base. Les e-mails de développement sont visibles dans Mailpit : <http://localhost:8025>.
 
 Tests et build, depuis `apps/api` : `./gradlew build`. Docker doit tourner : les tests démarrent leur propre PostgreSQL. Image Docker, depuis la racine : `docker build apps/api`.
 
@@ -77,5 +77,36 @@ Aucun fichier `.env` à la racine : chaque application porte ses variables.
 | `apps/api/.env.example` | Modèle des variables de l'API, avec des valeurs fictives | `apps/api/.env` |
 | `apps/web/.env` | Valeurs publiques du front (`VITE_BRAND_*`), sans secret | `apps/web/.env.local` |
 | `infra/.env.example` | Modèle des secrets de production | `/opt/wherely/.env` sur le serveur |
+| aucun | Port local de PostgreSQL (`POSTGRES_PORT`), seulement si 5432 est déjà pris | `infra/.env` |
 
 `.claude/settings.local.json` est aussi propre à chaque poste et n'est jamais versionné.
+
+## Dépannage
+
+### Le port 5432 est déjà pris
+
+Symptômes, quand un autre PostgreSQL tourne sur le poste :
+
+- `docker compose … up` échoue avec `address already in use` ou `port is already allocated`, et Mailpit ne démarre pas non plus ;
+- l'API s'arrête au démarrage, pendant l'étape Liquibase, avec `FATAL: password authentication failed for user "wherely"`. Les identifiants sont bons : l'API s'est connectée à l'autre PostgreSQL.
+
+Voir qui occupe le port, et l'état des conteneurs :
+
+```sh
+sudo lsof -nP -iTCP:5432 -sTCP:LISTEN
+docker ps -a
+```
+
+Deux solutions : arrêter l'autre PostgreSQL, ou choisir un autre port pour celui du projet. Dans ce cas, créer `infra/.env` avec une seule ligne, sans partir de `infra/.env.example`, réservé à la production :
+
+```properties
+POSTGRES_PORT=5433
+```
+
+Docker Compose et l'API lisent tous les deux ce fichier. Relancer ensuite `docker compose -f infra/docker-compose.dev.yml up -d`, depuis la racine, puis l'API. Les données sont conservées.
+
+Si le mauvais port est toujours utilisé, vérifier que :
+
+- `apps/api/.env` ne contient ni `DATABASE_URL`, ni un ancien `POSTGRES_PORT` ;
+- ni l'une ni l'autre n'est définie dans le terminal, qui l'emporte sur les fichiers ;
+- l'API est lancée depuis `apps/api`, y compris par l'IDE : les fichiers `.env` sont cherchés à partir de ce dossier.
