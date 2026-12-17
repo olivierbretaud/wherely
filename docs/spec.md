@@ -1286,7 +1286,7 @@ wherely/
 - Une branche et une pull request par tâche, avec des critères d'acceptation explicites
 - CI déclenchée par chemins (`paths`) : une modification du front ne relance pas les tests backend, et inversement
 - Un `CLAUDE.md` racine pour les règles communes ; un fichier par application dans `.claude/rules/` pour les conventions spécifiques, limité à son dossier par `paths`
-- Aucun fichier `.env` à la racine : chaque application porte ses variables et leur modèle versionné (`apps/api/.env.example`, `apps/web/.env` sans secret, `infra/.env.example`)
+- Aucun fichier `.env` à la racine : chaque application porte ses variables et leur modèle versionné (`apps/api/.env.example`, `apps/web/.env` sans secret, `infra/.env.example`). Exception : le port local de PostgreSQL, dans `infra/.env`, lu par Docker Compose et par l'API
 - Fichiers propres à chaque poste (`.claude/settings.local.json`, `.env` de l'API et d'`infra`, `.env.local` du front) exclus du dépôt via `.gitignore`
 - Chaque décision d'architecture importante est consignée dans un ADR : registre dans [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c) (25 ADR, dont trois au statut « Proposé »), seule source : les ADR ne sont pas recopiés dans le dépôt
 

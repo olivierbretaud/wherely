@@ -2,8 +2,12 @@ spring:
   application:
     name: api
   config:
-    # Variables locales, facultatives : apps/api/.env (voir .env.example)
-    import: "optional:file:.env[.properties]"
+    # Variables locales, facultatives. En cas de doublon, le dernier fichier l'emporte
+    import:
+      # apps/api/.env (voir .env.example)
+      - "optional:file:.env[.properties]"
+      # infra/.env, lu aussi par Docker Compose : n'y mettre que POSTGRES_PORT, tout le fichier est importé
+      - "optional:file:../../infra/.env[.properties]"
   datasource:
     # Valeurs par défaut : base de infra/docker-compose.dev.yml, identifiants fictifs.
     # En production, les trois variables sont obligatoires
