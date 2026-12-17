@@ -1230,7 +1230,7 @@ wherely/
 ├── apps/
 │   ├── api/                   ← backend Spring Boot autonome (Gradle wrapper, core / engine)
 │   │   ├── openapi.json       ← contrat généré par ./gradlew generateOpenApiDocs, versionné
-│   │   ├── .env.example       ← modèle des variables locales de l'API, sans valeurs
+│   │   ├── .env.example       ← modèle des variables locales de l'API, valeurs fictives
 │   │   └── Dockerfile
 │   ├── web/                   ← front React + Vite + PWA autonome
 │   │   ├── src/api/generated/ ← client TypeScript généré depuis ../api/openapi.json (pnpm gen:api)

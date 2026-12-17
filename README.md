@@ -74,7 +74,7 @@ Aucun fichier `.env` à la racine : chaque application porte ses variables.
 
 | Fichier versionné | Rôle | Fichier local, jamais versionné |
 | --- | --- | --- |
-| `apps/api/.env.example` | Modèle des variables de l'API, sans valeurs | `apps/api/.env` |
+| `apps/api/.env.example` | Modèle des variables de l'API, avec des valeurs fictives | `apps/api/.env` |
 | `apps/web/.env` | Valeurs publiques du front (`VITE_BRAND_*`), sans secret | `apps/web/.env.local` |
 | `infra/.env.example` | Modèle des secrets de production | `/opt/wherely/.env` sur le serveur |
 
