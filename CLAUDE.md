@@ -18,14 +18,14 @@ Seul lien prévu entre les deux applications : le contrat OpenAPI `apps/api/open
 
 - API, monolithe en couches (Controller → Service → Repository) : `core/<module>/` pour le métier (controller, service, dto, mapper), `engine/` pour le socle technique (entities, repositories, config, exceptions, pagination, utils)
 - Front, organisé par domaine : `src/components/<domaine>/` (pages, components, hooks), logique métier sans React dans `src/lib/`
-- État actuel : deux squelettes. L'API n'expose que `/actuator/health` et n'utilise pas encore PostgreSQL ; le front affiche une page avec le nom et le slogan. Un test par application, sans Docker ni base de données
+- État actuel : deux squelettes. L'API n'expose que `/actuator/health` ; au démarrage, Liquibase applique les changesets à PostgreSQL (une seule table, `ref_locale`). Le front affiche une page avec le nom et le slogan. Les tests de l'API demandent Docker (Testcontainers), pas ceux du front
 
 Cette section et les commandes ci-dessous suffisent pour une question générale sur l'architecture, le démarrage ou les tests : répondre directement, sans explorer le dépôt. Avant de modifier du code, lire les fichiers concernés.
 
 ## Commandes
 
 - Services (PostgreSQL, Mailpit), depuis la racine : `docker compose -f infra/docker-compose.dev.yml up -d`
-- API, dans `apps/api` : `./gradlew bootRun` ; tests : `./gradlew test` ; build complet : `./gradlew build`
+- API, dans `apps/api` : `./gradlew bootRun` (services démarrés) ; tests : `./gradlew test` ; build complet : `./gradlew build`
 - Front, dans `apps/web` : `pnpm install`, `pnpm dev` ; tests : `pnpm test` ; lint : `pnpm lint` ; build : `pnpm build`
 
 Ports, prérequis et ports déjà pris : `README.md`.

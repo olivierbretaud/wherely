@@ -673,7 +673,7 @@ Front PWA en React + Vite, backend Java / Spring Boot, base PostgreSQL, médias 
 
 - PostgreSQL 16 en conteneur Docker, données sur un volume persistant
 - Base accessible uniquement depuis le réseau Docker interne : port 5432 jamais exposé sur Internet, accès d'administration via tunnel SSH
-- Connexion directe via la datasource Spring (`SPRING_DATASOURCE_URL`) et le pool HikariCP, sans pooler externe
+- Connexion directe via la datasource Spring (`DATABASE_URL`, au format JDBC) et le pool HikariCP, sans pooler externe
 - Schéma géré par Liquibase (changelog maître `db/changelog/db.changelog-master.yaml` et changesets YAML), Hibernate en mode `validate` uniquement
 - Sauvegarde automatique chaque nuit (`pg_dump` compressé), rétention 7 quotidiennes / 4 hebdomadaires / 3 mensuelles
 - Copie de chaque sauvegarde hors du VPS (rclone vers un stockage objet)
@@ -1258,7 +1258,7 @@ wherely/
 │   ├── skills/                ← procédures réutilisables (nouveau module, changeset…)
 │   └── agents/                ← sous-agents spécialisés (revue de code…)
 ├── .github/workflows/
-│   ├── api.yml                ← build, tests et analyse si apps/api/** change ; sinon vérification ignorée
+│   ├── api.yml                ← build, tests et analyse si apps/api/** ou infra/docker-compose.dev.yml change ; sinon vérification ignorée
 │   ├── web.yml                ← idem si apps/web/** ou apps/api/openapi.json change
 │   ├── pr-title.yml           ← titre de PR vérifié par commitlint (.github/commitlint/)
 │   └── deploy.yml

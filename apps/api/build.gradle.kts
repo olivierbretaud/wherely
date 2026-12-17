@@ -23,10 +23,15 @@ repositories {
 
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-liquibase")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.3.0")
+	runtimeOnly("org.postgresql:postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	testImplementation("org.testcontainers:testcontainers-postgresql")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -68,6 +73,7 @@ spotless {
 }
 
 // ./gradlew generateOpenApiDocs : démarre l'API et écrit le contrat dans openapi.json, versionné.
+// Demande le PostgreSQL de infra/docker-compose.dev.yml, comme bootRun.
 // Port dédié, pour ne pas gêner une API déjà lancée ; api-docs est désactivé hors de cette tâche.
 val openApiPort = 18080
 
