@@ -6,8 +6,40 @@
 export type paths = Record<string, never>;
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: never;
-    responses: never;
+    schemas: {
+        Problem: {
+            /**
+             * @description Code stable, à traduire
+             * @enum {string}
+             */
+            code: "validation_failed" | "malformed_request" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "conflict" | "unsupported_media_type" | "internal_error";
+            /** @description Texte technique, à ne pas afficher */
+            detail: string;
+            /** @description Présent seulement pour validation_failed */
+            errors?: {
+                /** @description Règle non respectée, par exemple not_blank */
+                code: string;
+                /** @description Champ refusé, par exemple items[0].name ; absent si la règle porte sur l'objet entier */
+                field?: string;
+            }[];
+            instance: string;
+            /** Format: int32 */
+            status: number;
+            title: string;
+            type: string;
+        };
+    };
+    responses: {
+        /** @description Erreur, au format Problem Details */
+        Problem: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+    };
     parameters: never;
     requestBodies: never;
     headers: never;

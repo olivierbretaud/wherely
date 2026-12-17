@@ -10,5 +10,85 @@
     }
   ],
   "paths": {},
-  "components": {}
+  "components": {
+    "responses": {
+      "Problem": {
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "description": "Erreur, au format Problem Details"
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Code stable, à traduire",
+            "enum": [
+              "validation_failed",
+              "malformed_request",
+              "forbidden",
+              "not_found",
+              "method_not_allowed",
+              "not_acceptable",
+              "conflict",
+              "unsupported_media_type",
+              "internal_error"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "description": "Texte technique, à ne pas afficher"
+          },
+          "errors": {
+            "type": "array",
+            "description": "Présent seulement pour validation_failed",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "Règle non respectée, par exemple not_blank"
+                },
+                "field": {
+                  "type": "string",
+                  "description": "Champ refusé, par exemple items[0].name ; absent si la règle porte sur l\u0027objet entier"
+                }
+              },
+              "required": [
+                "code"
+              ]
+            }
+          },
+          "instance": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "detail",
+          "instance",
+          "status",
+          "title",
+          "type"
+        ]
+      }
+    }
+  }
 }

@@ -18,7 +18,7 @@ Seul lien prévu entre les deux applications : le contrat OpenAPI `apps/api/open
 
 - API, monolithe en couches (Controller → Service → Repository) : `core/<module>/` pour le métier (controller, service, dto, mapper), `engine/` pour le socle technique (entities, repositories, config, exceptions, pagination, utils)
 - Front, organisé par domaine : `src/components/<domaine>/` (pages, components, hooks), logique métier sans React dans `src/lib/`
-- État actuel : deux squelettes. L'API n'expose que `/actuator/health` ; au démarrage, Liquibase applique les changesets à PostgreSQL (une seule table, `ref_locale`). Le front affiche une page avec le nom et le slogan. Les tests de l'API demandent Docker (Testcontainers), pas ceux du front
+- État actuel : deux squelettes. L'API n'expose que `/actuator/health` ; au démarrage, Liquibase applique les changesets à PostgreSQL (une seule table, `ref_locale`), et les erreurs traitées par Spring MVC sont renvoyées en Problem Details. Le front affiche une page avec le nom et le slogan. Les tests de l'API demandent Docker (Testcontainers), pas ceux du front
 
 Cette section et les commandes ci-dessous suffisent pour une question générale sur l'architecture, le démarrage ou les tests : répondre directement, sans explorer le dépôt. Avant de modifier du code, lire les fichiers concernés.
 
