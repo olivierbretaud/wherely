@@ -21,8 +21,9 @@ class OpenApiConfigTests {
     @Test
     void contractListsEveryErrorCode() {
         Schema<?> problem = config.openApi().getComponents().getSchemas().get("Problem");
+        Schema<?> code = problem.getProperties().get("code");
 
-        assertThat(problem.getProperties().get("code").getEnum())
+        assertThat(code.getEnum())
                 .map(Object::toString)
                 .containsExactlyElementsOf(
                         Arrays.stream(ErrorCode.values()).map(ErrorCode::code).toList());

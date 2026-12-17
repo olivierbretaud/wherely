@@ -66,15 +66,15 @@ public class OpenApiConfig {
     }
 
     private static Schema<?> problemSchema() {
-        var violation = new ObjectSchema()
+        Schema<?> violation = new ObjectSchema()
                 .addProperty(
                         "field",
                         new StringSchema()
                                 .description(
                                         "Champ refusé, par exemple items[0].name ; absent si la règle porte sur l'objet entier"))
-                .addProperty("code", new StringSchema().description("Règle non respectée, par exemple not_blank"))
-                .required(List.of("code"));
-        return new ObjectSchema()
+                .addProperty("code", new StringSchema().description("Règle non respectée, par exemple not_blank"));
+        violation.setRequired(List.of("code"));
+        Schema<?> problem = new ObjectSchema()
                 .addProperty("type", new StringSchema())
                 .addProperty("title", new StringSchema())
                 .addProperty("status", new IntegerSchema())
@@ -89,7 +89,8 @@ public class OpenApiConfig {
                                 .description("Code stable, à traduire"))
                 .addProperty(
                         "errors",
-                        new ArraySchema().items(violation).description("Présent seulement pour validation_failed"))
-                .required(List.of("type", "title", "status", "detail", "instance", "code"));
+                        new ArraySchema().items(violation).description("Présent seulement pour validation_failed"));
+        problem.setRequired(List.of("type", "title", "status", "detail", "instance", "code"));
+        return problem;
     }
 }
