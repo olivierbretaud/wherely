@@ -1,7 +1,7 @@
 # Construction : docker build apps/api (contexte : le dossier de l'application)
 FROM eclipse-temurin:25-jdk AS build
 WORKDIR /app
-COPY gradlew settings.gradle.kts build.gradle.kts ./
+COPY gradlew settings.gradle.kts build.gradle.kts gradle.lockfile ./
 COPY gradle gradle
 RUN ./gradlew --no-daemon dependencies --configuration runtimeClasspath
 COPY src src

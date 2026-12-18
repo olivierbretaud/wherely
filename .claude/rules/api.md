@@ -14,6 +14,7 @@ Java 25, Spring Boot 4, Gradle (Kotlin DSL). Package racine : `app.wherely`. Tou
 - `./gradlew build` : compilation, vérification du format, tests et jar
 - `./gradlew spotlessApply` : formate le Java (palantir-java-format) ; `./gradlew spotlessCheck` : vérifie
 - `./gradlew generateOpenApiDocs` : régénère le contrat `openapi.json` (démarre l'API sur le port 18080, avec le même PostgreSQL que `bootRun`)
+- `./gradlew dependencies --write-locks` : met à jour `gradle.lockfile`, après tout changement de dépendance dans `build.gradle.kts`
 - `docker build .` : image de production (sans les tests)
 
 Port 8080, modifiable par `SERVER_PORT` dans `.env` (chargé au démarrage, facultatif). Port de PostgreSQL : `POSTGRES_PORT` dans `infra/.env` seulement, lu par l'API et par Docker Compose. Toute nouvelle variable est ajoutée à `.env.example` avec une valeur fictive, jamais une vraie. Ne pas y laisser vide une variable qui a une valeur par défaut dans `application.yml` : le vide la remplacerait.

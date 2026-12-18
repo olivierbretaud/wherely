@@ -395,7 +395,7 @@ Les routes `/api/admin/*` renvoient 401 sans connexion et 403 à tout compte san
 
 - **Performance** : Lighthouse CI sur les pages clés du front ; test de charge k6 sur l'API (upload de 100 photos, carte d'un voyage de 500 photos, consultation simultanée) avant la beta
 - **Accessibilité** : addon a11y de Storybook et contrôles axe dans Playwright
-- **Sécurité** : analyse des dépendances (Dependabot, OWASP Dependency-Check), scan OWASP ZAP de l'application avant le lancement, tests de la matrice des droits
+- **Sécurité** : analyse des dépendances (Trivy en CI, sur les PR qui en changent et chaque semaine ; alertes GitHub ; mises à jour à la main ; OWASP Dependency-Check avant le lancement), scan OWASP ZAP de l'application avant le lancement, tests de la matrice des droits
 - **Compatibilité** : matrice navigateurs et appareils (Chrome Android, Samsung Internet, Safari iOS, Chrome / Firefox / Safari desktop), tests sur un iPhone réel pour l'installation de la PWA
 
 ### Règles
@@ -1230,6 +1230,7 @@ wherely/
 ├── apps/
 │   ├── api/                   ← backend Spring Boot autonome (Gradle wrapper, core / engine)
 │   │   ├── openapi.json       ← contrat généré par ./gradlew generateOpenApiDocs, versionné
+│   │   ├── gradle.lockfile    ← versions figées des dépendances, versionné
 │   │   ├── .env.example       ← modèle des variables locales de l'API, valeurs fictives
 │   │   └── Dockerfile
 │   ├── web/                   ← front React + Vite + PWA autonome
@@ -1247,7 +1248,7 @@ wherely/
 │   ├── .env.example           ← modèle des secrets de production (copié en /opt/wherely/.env)
 │   ├── ansible/               ← playbook d'installation du VPS (rôles base, users, ssh, firewall, docker, app)
 │   ├── README.md              ← runbook d'exploitation
-│   └── scripts/               ← déploiement, retour arrière (rollback.sh), sauvegarde, documentation du schéma (db-docs.sh)
+│   └── scripts/               ← déploiement, retour arrière (rollback.sh), sauvegarde, documentation du schéma (db-docs.sh), failles des dépendances (check-dependencies.sh)
 ├── docs/
 │   ├── spec.md                ← cahier des charges (version Markdown)
 │   ├── database/              ← model.md (diagramme Mermaid) et schema/ (généré par tbls)
@@ -1260,6 +1261,7 @@ wherely/
 ├── .github/workflows/
 │   ├── api.yml                ← build, tests et analyse si apps/api/** ou infra/docker-compose.dev.yml change ; sinon vérification ignorée
 │   ├── web.yml                ← idem si apps/web/** ou apps/api/openapi.json change
+│   ├── dependencies.yml       ← failles connues dans les dépendances (Trivy), sur PR et chaque semaine
 │   ├── pr-title.yml           ← titre de PR vérifié par commitlint (.github/commitlint/)
 │   └── deploy.yml
 └── .gitignore
@@ -1404,7 +1406,7 @@ BREAKING CHANGE: le champ startDate n'existe plus dans TravelDto, utiliser start
 | Règle | main |
 | --- | --- |
 | Push direct interdit (PR obligatoire) | ✅ |
-| CI obligatoire (workflows api / web, quality gate SonarCloud, titre de PR) | ✅ |
+| CI obligatoire (workflows api / web, quality gate SonarCloud, dépendances, titre de PR) | ✅ |
 | Relecture approuvée et discussions résolues | ✅ |
 | Branche à jour avec `main` avant fusion | ✅ |
 | Force push et suppression de la branche interdits | ✅ |

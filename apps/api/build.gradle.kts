@@ -38,6 +38,12 @@ dependencies {
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// Versions figées dans gradle.lockfile, y compris celles des dépendances indirectes.
+// Après un changement de dépendance : ./gradlew dependencies --write-locks
+dependencyLocking {
+	lockAllConfigurations()
+}
+
 tasks.withType<Test> {
 	useJUnitPlatform()
 }

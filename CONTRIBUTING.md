@@ -116,7 +116,7 @@ BREAKING CHANGE: le champ startDate n'existe plus dans TravelDto, utiliser start
 | Règle | main |
 | --- | --- |
 | Push direct interdit (PR obligatoire) | ✅ |
-| CI obligatoire (workflows api / web, quality gate SonarCloud, titre de PR) | ✅ |
+| CI obligatoire (workflows api / web, quality gate SonarCloud, dépendances, titre de PR) | ✅ |
 | Relecture approuvée et discussions résolues | ✅ |
 | Branche à jour avec `main` avant fusion | ✅ |
 | Force push et suppression de la branche interdits | ✅ |
