@@ -2,6 +2,7 @@ package app.wherely.engine.exceptions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import app.wherely.engine.config.SecurityConfig;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -16,6 +17,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.BadSqlGrammarException;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,8 +28,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Chaque erreur de l'API est renvoyée en Problem Details, sans détail interne (WHR-136). */
 @WebMvcTest(controllers = GlobalExceptionHandlerTests.FailingController.class)
-@Import(GlobalExceptionHandlerTests.FailingController.class)
+@Import({GlobalExceptionHandlerTests.FailingController.class, SecurityConfig.class})
 @ExtendWith(OutputCaptureExtension.class)
+@WithMockUser
 class GlobalExceptionHandlerTests {
 
     private static final String MESSAGE_HEADER = "X-Test-Message";

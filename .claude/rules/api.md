@@ -29,9 +29,11 @@ Port 8080, modifiable par `SERVER_PORT` dans `.env` (chargé au démarrage, facu
 - Le controller ne contient aucune règle métier : elles sont dans le service
 - Erreurs : lever `ResourceNotFoundException` (404), `AccessForbiddenException` (403) ou `ConflictException` (409) depuis le service ; `GlobalExceptionHandler` les convertit en Problem Details. Leur message va dans les logs, jamais dans la réponse : ne pas y mettre de donnée personnelle
 - Chaque erreur a un `code` stable, traduit par le front (`ErrorCode`). Ajouter une valeur change le contrat ; ne jamais en renommer une
-- Les erreurs nées avant Spring MVC (filtres, Tomcat) ne passent pas par `GlobalExceptionHandler`
+- Les refus de Spring Security passent aussi par `GlobalExceptionHandler` ; les autres erreurs nées avant Spring MVC (autres filtres, Tomcat), non
 - Un paramètre HTTP porte le nom de sa variable Java, sans `@RequestParam("autre")` : ce nom est renvoyé dans `errors[].field`. Le nom d'une contrainte maison est renvoyé dans `errors[].code` : ne pas la renommer
 - Le contrat annonce le format d'erreur sur chaque endpoint (`OpenApiConfig`) : ne pas le déclarer dans le controller
+- Toute route est fermée par défaut (401). En ouvrir une : dans `SecurityConfig`, avec un test ; jamais `permitAll` sur un motif large
+- CORS n'accepte que l'origine `APP_URL` ; un refus répond 403 en texte simple, sans Problem Details
 - Droits sur un voyage : vérifiés dans le service, jamais seulement dans le controller. Non connecté : 401 ; non-membre : 404, pour ne pas révéler le voyage ; membre sans le droit : 403
 - Actuator n'expose que `health` ; `/v3/api-docs` est désactivé, sauf pendant la génération du contrat
 
@@ -45,10 +47,10 @@ Port 8080, modifiable par `SERVER_PORT` dans `.env` (chargé au démarrage, facu
 ## Tests
 
 - Test qui démarre le contexte avec la base : `@Import(PostgresTestConfiguration.class)`
-- Controllers : `@WebMvcTest` ; repositories : `@DataJpaTest` et Testcontainers (PostgreSQL) ; services : tests unitaires avec Mockito
+- Controllers : `@WebMvcTest`, avec `@Import(SecurityConfig.class)`, sinon les réglages par défaut de Spring Security s'appliquent (CSRF), et `@WithMockUser` pour un appel connecté ; repositories : `@DataJpaTest` et Testcontainers (PostgreSQL) ; services : tests unitaires avec Mockito
 - Chaque endpoint lié à un voyage est testé pour chaque profil (matrice des droits, `docs/spec.md` 6.8)
 - Tests déterministes : horloge et services externes contrôlés
 
 ## Prévu, pas encore en place
 
-Le code se limite au démarrage, à `/actuator/health`, à la table `ref_locale` et aux packages vides. N'existent pas encore : modules métier, entités et repositories, politique de droits sur les voyages, Spring Security, Lombok et Spring Mail. Les conventions ci-dessus s'appliquent dès qu'ils arrivent ; n'ajouter une dépendance que si la tâche le demande.
+Le code se limite au démarrage, à `/actuator/health`, à la table `ref_locale` et aux packages vides. N'existent pas encore : modules métier, entités et repositories, politique de droits sur les voyages, connexion (JWT), Lombok et Spring Mail. Les conventions ci-dessus s'appliquent dès qu'ils arrivent ; n'ajouter une dépendance que si la tâche le demande.

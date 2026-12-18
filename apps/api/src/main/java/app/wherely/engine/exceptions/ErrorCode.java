@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatusCode;
 public enum ErrorCode {
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "One or more values are invalid."),
     MALFORMED_REQUEST(HttpStatus.BAD_REQUEST, "The request could not be read."),
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "Authentication is required."),
     FORBIDDEN(HttpStatus.FORBIDDEN, "This action is not allowed."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "The resource was not found."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "This method is not supported here."),
