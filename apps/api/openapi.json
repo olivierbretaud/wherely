@@ -33,6 +33,7 @@
             "enum": [
               "validation_failed",
               "malformed_request",
+              "unauthorized",
               "forbidden",
               "not_found",
               "method_not_allowed",

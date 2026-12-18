@@ -25,6 +25,12 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+  # En production, Caddy reçoit la requête HTTPS et la transmet en HTTP : X-Forwarded-Proto garde l'information
+  forward-headers-strategy: native
+
+app:
+  # Adresse du front, seule origine acceptée par CORS. Obligatoire en production
+  url: ${APP_URL:http://localhost:5173}
 
 management:
   endpoints:

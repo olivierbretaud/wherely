@@ -2,6 +2,7 @@ package app.wherely.engine.exceptions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import app.wherely.engine.config.SecurityConfig;
 import jakarta.validation.Constraint;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -20,12 +21,14 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,7 +41,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 /** Une requête mal formée est une erreur de l'appelant (4xx), jamais une panne de l'API (WHR-136). */
 @WebMvcTest(controllers = ClientErrorTests.StrictController.class)
-@Import(ClientErrorTests.StrictController.class)
+@Import({ClientErrorTests.StrictController.class, SecurityConfig.class})
+@WithMockUser
 class ClientErrorTests {
 
     @Autowired
@@ -113,8 +117,12 @@ class ClientErrorTests {
 
     /** Tomcat accepte dans un chemin des caractères que java.net.URI refuse ; MockMvc les encoderait. */
     @ParameterizedTest
-    @ValueSource(strings = {"/inconnu[1]", "//"})
-    void pathThatIsNotAValidUriKeepsTheFormat(String path) {
+    @CsvSource({
+        "/inconnu[1], 404, not_found",
+        // Refusé par le pare-feu HTTP de Spring Security, avant la recherche de la route (WHR-137)
+        "//, 400, malformed_request"
+    })
+    void pathThatIsNotAValidUriKeepsTheFormat(String path, int status, String code) {
         var unknownRoute = mockMvc.get()
                 .uri("/inconnu")
                 .with(request -> {
@@ -123,7 +131,7 @@ class ClientErrorTests {
                 })
                 .exchange();
 
-        assertProblem(unknownRoute, 404, "not_found");
+        assertProblem(unknownRoute, status, code);
         assertInstance(unknownRoute, "about:blank");
     }
 

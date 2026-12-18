@@ -12,7 +12,7 @@ export interface components {
              * @description Code stable, à traduire
              * @enum {string}
              */
-            code: "validation_failed" | "malformed_request" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "conflict" | "unsupported_media_type" | "internal_error";
+            code: "validation_failed" | "malformed_request" | "unauthorized" | "forbidden" | "not_found" | "method_not_allowed" | "not_acceptable" | "conflict" | "unsupported_media_type" | "internal_error";
             /** @description Texte technique, à ne pas afficher */
             detail: string;
             /** @description Présent seulement pour validation_failed */

@@ -11,6 +11,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.validation.method.ParameterErrors;
@@ -46,6 +49,25 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ProblemDetail handle(ConflictException exception, HttpServletRequest request) {
         return businessProblem(ErrorCode.CONFLICT, exception, request);
+    }
+
+    /** Refus de Spring Security, levé dans un filtre ({@code SecurityConfig}), un controller ou un service. */
+    @ExceptionHandler
+    ProblemDetail handle(AccessDeniedException exception, HttpServletRequest request) {
+        return businessProblem(ErrorCode.FORBIDDEN, exception, request);
+    }
+
+    /** Pas de log : toute requête sans connexion passe ici. */
+    @ExceptionHandler
+    ProblemDetail handle(AuthenticationException exception, HttpServletRequest request) {
+        return problem(ErrorCode.UNAUTHORIZED, ErrorCode.UNAUTHORIZED.status(), request);
+    }
+
+    /** Le message peut contenir la valeur d'un en-tête, donc un jeton : il ne va pas dans les logs. */
+    @ExceptionHandler
+    ProblemDetail handle(RequestRejectedException exception, HttpServletRequest request) {
+        LOG.info("Requête refusée par le pare-feu HTTP");
+        return problem(ErrorCode.MALFORMED_REQUEST, ErrorCode.MALFORMED_REQUEST.status(), request);
     }
 
     @ExceptionHandler
