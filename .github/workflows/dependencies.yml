@@ -1,0 +1,44 @@
+name: Dépendances
+
+on:
+  pull_request:
+    branches: [main]
+  # Une faille peut être publiée sans que le code change
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  # Aucun secret dans ce job : il exécute un outil tiers
+  dependencies:
+    name: dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # Sur une PR, seulement si elle change des dépendances : une faille publiée entre-temps ne doit pas
+      # bloquer les autres PR. Pas de filtre « paths » : voir api.yml
+      - id: diff
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          status=0
+          git diff --quiet HEAD^1 HEAD -- apps/api/gradle.lockfile apps/web/pnpm-lock.yaml \
+            infra/scripts/check-dependencies.sh .github/workflows/dependencies.yml || status=$?
+          case $status in
+            0) echo "changed=false" >>"$GITHUB_OUTPUT" ;;
+            1) echo "changed=true" >>"$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+      - name: Failles connues dans les dépendances
+        if: ${{ steps.diff.outputs.changed != 'false' }}
+        run: infra/scripts/check-dependencies.sh

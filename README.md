@@ -14,7 +14,7 @@ apps/
   web/            front React + Vite (PWA), client TypeScript généré depuis le contrat
 infra/            Docker Compose, Caddy, Ansible, scripts d'exploitation
 docs/             cahier des charges, spécifications, modèle de données
-.github/workflows CI : une vérification par application, et le titre de PR
+.github/workflows CI : une vérification par application, les dépendances et le titre de PR
 ```
 
 Les décisions d'architecture (ADR) sont tenues dans Notion : [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c).
@@ -66,6 +66,20 @@ Après une modification d'endpoint, régénérer le contrat puis les types du fr
 ```sh
 (cd apps/api && ./gradlew generateOpenApiDocs)   # apps/api/openapi.json
 (cd apps/web && pnpm gen:api)                    # apps/web/src/api/generated/schema.ts
+```
+
+### Dépendances
+
+Les versions exactes des dépendances sont figées dans `apps/api/gradle.lockfile` (hors plugins Gradle) et `apps/web/pnpm-lock.yaml`. Les mises à jour se font à la main. Après un changement de dépendance dans `apps/api/build.gradle.kts`, mettre le fichier à jour et le commiter :
+
+```sh
+(cd apps/api && ./gradlew dependencies --write-locks)
+```
+
+La CI cherche les failles connues dans ces deux fichiers, sur chaque PR qui change des dépendances et une fois par semaine. Elle échoue sur une faille haute ou critique qui a un correctif. Ne sont pas contrôlés : les outils de développement du front (`devDependencies`) et les plugins Gradle. Même contrôle en local, avec Docker, depuis la racine :
+
+```sh
+infra/scripts/check-dependencies.sh
 ```
 
 ## Configuration locale
