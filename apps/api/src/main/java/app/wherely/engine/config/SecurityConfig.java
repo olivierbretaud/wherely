@@ -35,6 +35,9 @@ public class SecurityConfig {
         this.errors = errors;
     }
 
+    // S4502 (CSRF désactivé) : sans risque tant que l'API n'utilise aucun cookie.
+    // À revoir au sprint 3, avec le cookie du refresh token
+    @SuppressWarnings("java:S4502")
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http, @Value("${springdoc.api-docs.enabled}") boolean apiDocsEnabled) {
@@ -48,7 +51,6 @@ public class SecurityConfig {
                     routes.anyRequest().authenticated();
                 })
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // Sans cookie, pas de risque CSRF. À revoir avec le cookie du refresh token
                 .csrf(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
