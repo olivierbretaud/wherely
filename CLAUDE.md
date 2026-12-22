@@ -33,6 +33,7 @@ Ports, prérequis et ports déjà pris : `README.md`.
 ## Règles
 
 - Une tâche du backlog = une branche = une PR vers `main`, avec ses tests
+- Avant de proposer ou de commencer un ticket, lire son état dans Notion (base « Tâches Wherely ») : il peut avoir été abandonné, reporté ou déjà fait
 - Branche `<type>/WHR-xx-description` ; commits et titre de PR `<type>(<portée>): <description> [WHR-xx]`, en français. Types et portées : `CONTRIBUTING.md`
 - Aucun push sur `main`, aucun `push --force` ; les fusions sont faites par un humain
 - Avant de terminer : lancer les tests de chaque application modifiée, et `pnpm lint` pour le front
@@ -65,7 +66,7 @@ Scripts de `.claude/hooks/`, déclarés dans `.claude/settings.json`. Après une
 - `protect-files.sh` : bloque la modification des `.env` protégés et des changesets déjà commités
 - `guard-agents.sh` : limite les sous-agents `reviewer` (lecture seule) et `test-writer` (fichiers de test seulement)
 - `format.sh` : formate après chaque Edit ou Write (Biome, Spotless). Spotless retire les imports inutilisés : ajouter un import Java en même temps que son usage, ou après
-- `run-tests.sh` : en fin de tâche, lance les tests des applications qui diffèrent de `main`
+- `run-tests.sh` : en fin de tâche, lance les tests des applications qui diffèrent de `main`. Si d'autres tests de l'API tournent dans le même dossier, il attend au plus 2 minutes, puis ne lance pas les siens et le signale ; ils sont relancés à la fin de la tâche suivante
 
 `protect-files.sh` et `format.sh` ne voient que Edit et Write, pas les modifications faites par Bash.
 
