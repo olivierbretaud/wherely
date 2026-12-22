@@ -128,22 +128,14 @@ docker compose -f infra/docker-compose.dev.yml exec -T postgres psql -U wherely 
 
 Le serveur `postgres` prend le même port que l'API : `POSTGRES_PORT` du terminal, sinon celui de `infra/.env`, sinon 5432.
 
-**Notion.** Le serveur `notion` est le serveur hébergé de Notion (`https://mcp.notion.com/mcp`). Il agit avec le compte Notion qui s'y connecte, et c'est Notion qui décide de ce que l'agent voit et modifie. Le dépôt n'ajoute que deux règles : aucune suppression, et le connecteur Notion de claude.ai refusé. L'agent utilise donc **un compte Notion dédié**, jamais le compte personnel d'un membre, qui verrait tout son workspace.
+**Notion.** Le serveur `notion` est le serveur hébergé de Notion, connecté par OAuth avec un **compte Notion dédié à l'agent**, jamais un compte personnel. C'est Notion qui décide de ce que l'agent voit et modifie, par le partage des pages ; le dépôt n'ajoute que deux règles : aucune suppression, et le connecteur Notion de claude.ai refusé.
 
-1. Créer un compte Notion pour l'agent, avec sa propre adresse e-mail.
-2. Ne pas l'ajouter comme membre du workspace : un membre voit les teamspaces ouverts. Le **partager comme invité** sur les seules pages utiles, avec « Partager » en haut de chaque page :
+1. Créer le compte de l'agent (un alias e-mail suffit, par exemple `prenom.nom+wherely-agent@gmail.com`).
+2. Le partager comme **invité**, pas comme membre : Backlog en « Peut modifier » ; cahier des charges, ADR et Spécifications en « Peut lire ».
+3. Dans Claude Code, `/mcp`, puis `notion` et « Authenticate », en se connectant avec le compte de l'agent.
+4. Vérifier que l'agent répond avec ce compte, et qu'une page non partagée lui est introuvable.
 
-   | Page ou base | Accès |
-   | --- | --- |
-   | Backlog (avec la base « Tâches Wherely » et les pages des sprints) | Peut modifier |
-   | Cahier des charges (la référence reste `docs/spec.md`) | Peut lire |
-   | Décisions d'architecture (ADR) | Peut lire |
-   | Spécifications | Peut lire |
-
-   Un partage s'étend aux sous-pages. Tout ce qui n'est pas partagé reste invisible pour l'agent, même avec son lien. Notion n'a pas de niveau qui permette de modifier sans permettre de supprimer : seules les suppressions sont donc interdites dans Claude Code (`.claude/settings.json` refuse `notion-delete-pages`, `notion-delete-databases` et `notion-delete-comment`). Une suppression se fait à la main, dans Notion.
-3. Pour donner ou retirer un accès plus tard, changer le partage dans Notion : rien à modifier dans le dépôt.
-4. Dans Claude Code, `/mcp`, puis `notion` et « Authenticate » : se connecter avec le compte de l'agent, et choisir le workspace du projet.
-5. Vérifier : demander à l'agent d'ouvrir une page non partagée ; Notion doit répondre qu'elle est introuvable.
+Procédure détaillée et raisons de ces choix : [cahier des charges](docs/spec.md), section 7.6, « Accès de l'agent à Notion ».
 
 Aucun jeton : la connexion se fait par OAuth et reste sur le poste. Le connecteur Notion de claude.ai est interdit dans ce projet (`.claude/settings.json`), car il utilise le compte personnel de la personne connectée, avec tous ses droits.
 
