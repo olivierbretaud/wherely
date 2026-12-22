@@ -11,6 +11,10 @@
     "playwright": {
       "command": "sh",
       "args": ["-c", "exec \"$(git rev-parse --show-toplevel)/.claude/mcp/playwright.sh\""]
+    },
+    "notion": {
+      "type": "http",
+      "url": "https://mcp.notion.com/mcp"
     }
   }
 }
