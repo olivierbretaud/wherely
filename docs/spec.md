@@ -330,6 +330,7 @@ Les voyageurs accumulent des centaines de photos sans jamais les organiser de ma
 - **Analyse Sonar en local, connectée à SonarCloud** (aucun serveur Sonar local à maintenir) :
   - **SonarQube for IDE** (extension IntelliJ / VS Code) en mode connecté aux projets `olivierbretaud_wherely_api` et `olivierbretaud_wherely_web` : retour immédiat dans l'éditeur, avec exactement les règles et le profil qualité de la CI
   - **Serveur MCP SonarQube officiel** pour Claude Code (conteneur Docker en stdio, déclaré dans `.mcp.json`) : l'agent consulte les issues et le quality gate de SonarCloud, en lecture seule, et les corrige ; accepter ou fermer une issue reste une décision humaine ; token utilisateur dans le trousseau macOS ou en variable d'environnement, jamais dans le dépôt
+  - **Serveur MCP Notion hébergé** (WHR-115), connecté par OAuth avec un compte Notion dédié à l'agent, invité sur les seules pages du projet : les droits de lecture et de modification sont gérés dans Notion, par le partage de chaque page (base des tâches en écriture ; cahier des charges, ADR et spécifications en lecture) ; les suppressions sont interdites dans Claude Code, Notion n'ayant pas de rôle qui permette de modifier sans supprimer ; aucun jeton dans le dépôt. Le serveur local officiel, qui limite l'accès par une intégration, est écarté : Notion ne le maintient plus
   - Un serveur SonarQube Community Build local (Docker) est écarté : 2 à 3 Go de RAM, règles à synchroniser à la main, sans bénéfice suffisant par rapport au mode connecté
 - Évolution possible : tests de mutation avec PIT sur le backend, pour mesurer la capacité réelle des tests à détecter les erreurs
 
@@ -1291,6 +1292,39 @@ wherely/
 - Aucun fichier `.env` à la racine : chaque application porte ses variables et leur modèle versionné (`apps/api/.env.example`, `apps/web/.env` sans secret, `infra/.env.example`). Exception : le port local de PostgreSQL, dans `infra/.env`, lu par Docker Compose et par l'API
 - Fichiers propres à chaque poste (`.claude/settings.local.json`, `.env` de l'API et d'`infra`, `.env.local` du front) exclus du dépôt via `.gitignore`
 - Chaque décision d'architecture importante est consignée dans un ADR : registre dans [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c) (25 ADR, dont trois au statut « Proposé »), seule source : les ADR ne sont pas recopiés dans le dépôt
+
+### Accès de l'agent à Notion
+
+Le backlog, les ADR et les spécifications vivent dans Notion. L'agent y accède par le serveur MCP hébergé de Notion (`https://mcp.notion.com/mcp`, déclaré dans `.mcp.json`, WHR-115). Ce serveur agit avec le compte Notion qui s'y connecte : connecté avec un compte personnel, l'agent verrait tout le workspace de la personne. Il se connecte donc avec **un compte dédié**, invité sur les seules pages du projet, et **les droits sont gérés dans Notion**, par le partage de chaque page.
+
+| Page ou base | Accès de l'agent |
+| --- | --- |
+| Backlog (base « Tâches Wherely » et pages des sprints) | Peut modifier |
+| Cahier des charges (la référence reste `docs/spec.md`) | Peut lire |
+| Décisions d'architecture (ADR) | Peut lire |
+| Spécifications | Peut lire |
+
+Ce qui n'est pas partagé reste invisible pour l'agent, même avec son lien. Donner ou retirer un accès se fait dans Notion, sans toucher au dépôt. Deux règles seulement dans `.claude/settings.json` : les suppressions sont refusées (`notion-delete-pages`, `notion-delete-databases`, `notion-delete-comment`), car Notion n'a pas de niveau qui permette de modifier sans supprimer ; le connecteur Notion de claude.ai est refusé, car il utilise le compte personnel avec tous ses droits.
+
+**Procédure, une fois par personne qui utilise l'agent :**
+
+1. **Créer le compte de l'agent.**
+   - Adresse e-mail : un alias suffit. Avec Gmail, ajouter `+` et un suffixe avant `@` (`prenom.nom+wherely-agent@gmail.com`) : les messages arrivent dans la boîte habituelle, et Notion y voit une adresse distincte. Pour une autre messagerie, vérifier qu'elle accepte les alias, sinon utiliser une adresse dédiée.
+   - Inscription dans une fenêtre de navigation privée, pour ne pas utiliser le compte personnel déjà connecté : notion.so, « S'inscrire », l'alias, puis le code reçu par e-mail.
+   - Nom explicite, par exemple « Agent Wherely » : il apparaît dans l'historique des pages que l'agent modifie.
+   - Si Notion propose de créer un espace de travail pour ce compte, passer ou accepter : il ne sert pas.
+   - Garder la fenêtre privée ouverte pour les étapes suivantes.
+2. **Partager les pages**, avec le compte d'un propriétaire du workspace.
+   - Ne pas ajouter l'agent comme membre du workspace : un membre voit les teamspaces ouverts et leurs noms. S'il l'a été, le retirer (« Paramètres », « Membres »).
+   - Sur chaque page du tableau : « Partager », l'alias de l'agent, le niveau d'accès, « Inviter ». Notion l'ajoute comme invité ; le nombre d'invités est limité selon l'offre. Une base se partage ouverte en pleine page (« ⋯ », « Ouvrir en pleine page »). Un partage s'étend aux sous-pages.
+   - Accepter les invitations dans la fenêtre privée, connectée avec le compte de l'agent.
+3. **Connecter Claude Code.** `/mcp`, puis `notion` et « Authenticate » (« Clear authentication » d'abord si une connexion existe). La page d'autorisation de Notion s'ouvre dans le navigateur habituel, souvent connecté au compte personnel : copier son adresse dans la fenêtre privée, vérifier que le compte affiché est celui de l'agent, choisir le workspace du projet, puis « Autoriser ».
+4. **Vérifier.**
+   - « Avec quel compte Notion es-tu connecté ? » (outil `notion-get-self`) : l'agent répond avec l'alias, jamais le compte personnel.
+   - Une page non partagée : Notion répond qu'elle est introuvable.
+   - La modification d'un ADR : Notion refuse (« You cannot edit this page »).
+
+**Solutions écartées** : le serveur local officiel avec une intégration interne (Notion ne le maintient plus, et il demande un jeton) ; un hook qui limitait les recherches à un teamspace (une page hors du teamspace restait lisible par son lien) ; un compte de l'agent membre du teamspace (il voyait le nom des autres teamspaces et déclenchait la limite de blocs de l'offre gratuite).
 
 ## 7.7 Stratégie Git : branches et pull requests
 

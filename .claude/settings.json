@@ -24,7 +24,8 @@
       "Bash(git push origin build/WHR-*)",
       "Bash(git push -u origin build/WHR-*)",
       "mcp__sonarqube",
-      "mcp__postgres"
+      "mcp__postgres",
+      "mcp__notion"
     ],
     "ask": [
       "Bash(git push)",
@@ -68,7 +69,11 @@
       "Bash(rm -fr *)",
       "Bash(security find-generic-password *)",
       "Bash(docker inspect *)",
-      "Bash(docker exec *)"
+      "Bash(docker exec *)",
+      "mcp__notion__notion-delete-pages",
+      "mcp__notion__notion-delete-databases",
+      "mcp__notion__notion-delete-comment",
+      "mcp__claude_ai_Notion"
     ]
   },
   "hooks": {

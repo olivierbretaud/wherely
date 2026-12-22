@@ -97,12 +97,13 @@ Aucun fichier `.env` à la racine : chaque application porte ses variables.
 
 ## Serveurs MCP de l'agent
 
-`.mcp.json` déclare trois serveurs pour Claude Code, lancés par les scripts de `.claude/mcp/`. Claude Code demande d'approuver chacun au premier lancement ; `/mcp` affiche leur état. Ensuite, l'agent utilise `sonarqube` et `postgres` sans confirmation, puisqu'ils ne font que lire. `playwright` n'est pas autorisé d'office, et ouvrir une adresse, exécuter du code dans la page ou y envoyer un fichier demande toujours une confirmation (`.claude/settings.json`).
+`.mcp.json` déclare quatre serveurs pour Claude Code : trois lancés par les scripts de `.claude/mcp/`, et le serveur hébergé de Notion. Claude Code demande d'approuver chacun au premier lancement ; `/mcp` affiche leur état. Ensuite, l'agent utilise `sonarqube` et `postgres` sans confirmation, puisqu'ils ne font que lire. `notion` aussi, écritures comprises : ses droits sont limités par le partage des pages dans Notion, et les suppressions sont refusées. `playwright` n'est pas autorisé d'office, et ouvrir une adresse, exécuter du code dans la page ou y envoyer un fichier demande toujours une confirmation (`.claude/settings.json`).
 
 | Serveur | Rôle | Demande |
 | --- | --- | --- |
 | `sonarqube` | Lire les alertes, le quality gate et la couverture sur SonarCloud, en lecture seule | Docker, un token SonarCloud |
 | `postgres` | Interroger la base locale de développement, en lecture seule | la base de `infra/docker-compose.dev.yml` |
+| `notion` | Lire et mettre à jour le backlog ; lire le cahier des charges, les spécifications et les ADR dans Notion | un compte Notion dédié à l'agent, invité sur les seules pages du projet |
 | `playwright` | Ouvrir l'application locale dans Google Chrome, avec un profil vide à chaque lancement ; seules les adresses locales du front, de l'API et de Mailpit sont chargées | Google Chrome |
 
 Installation, une fois, puis après chaque changement de `.claude/mcp/package.json` :
@@ -126,6 +127,19 @@ docker compose -f infra/docker-compose.dev.yml exec -T postgres psql -U wherely 
 ```
 
 Le serveur `postgres` prend le même port que l'API : `POSTGRES_PORT` du terminal, sinon celui de `infra/.env`, sinon 5432.
+
+**Notion.** Le serveur `notion` est le serveur hébergé de Notion, connecté par OAuth avec un **compte Notion dédié à l'agent**, jamais un compte personnel. C'est Notion qui décide de ce que l'agent voit et modifie, par le partage des pages ; le dépôt n'ajoute que deux règles : aucune suppression, et le connecteur Notion de claude.ai refusé.
+
+1. Créer le compte de l'agent (un alias e-mail suffit, par exemple `prenom.nom+wherely-agent@gmail.com`).
+2. Le partager comme **invité**, pas comme membre : Backlog en « Peut modifier » ; cahier des charges, ADR et Spécifications en « Peut lire ».
+3. Dans Claude Code, `/mcp`, puis `notion` et « Authenticate », en se connectant avec le compte de l'agent.
+4. Vérifier que l'agent répond avec ce compte, et qu'une page non partagée lui est introuvable.
+
+Procédure détaillée et raisons de ces choix : [cahier des charges](docs/spec.md), section 7.6, « Accès de l'agent à Notion ».
+
+Aucun jeton : la connexion se fait par OAuth et reste sur le poste. Le connecteur Notion de claude.ai est interdit dans ce projet (`.claude/settings.json`), car il utilise le compte personnel de la personne connectée, avec tous ses droits.
+
+Si le serveur Notion était déjà déclaré pour ce dossier (`claude mcp list` l'affiche deux fois), retirer l'ancienne déclaration : `claude mcp remove notion -s local`. Cette commande ne touche pas au connecteur Notion de l'application Claude (Desktop, claude.ai), qui garde ses propres réglages.
 
 ## Dépannage
 
