@@ -70,13 +70,13 @@ Après une modification d'endpoint, régénérer le contrat puis les types du fr
 
 ### Dépendances
 
-Les versions exactes des dépendances sont figées dans `apps/api/gradle.lockfile` (hors plugins Gradle) et `apps/web/pnpm-lock.yaml`. Les mises à jour se font à la main. Après un changement de dépendance dans `apps/api/build.gradle.kts`, mettre le fichier à jour et le commiter :
+Les versions exactes des dépendances sont figées dans `apps/api/gradle.lockfile` (hors plugins Gradle), `apps/web/pnpm-lock.yaml` et `.claude/mcp/pnpm-lock.yaml` (serveurs MCP de l'agent). Les mises à jour se font à la main. Après un changement de dépendance dans `apps/api/build.gradle.kts`, mettre le fichier à jour et le commiter :
 
 ```sh
 (cd apps/api && ./gradlew dependencies --write-locks)
 ```
 
-La CI cherche les failles connues dans ces deux fichiers, sur chaque PR qui change des dépendances et une fois par semaine. Elle échoue sur une faille haute ou critique qui a un correctif. Ne sont pas contrôlés : les outils de développement du front (`devDependencies`) et les plugins Gradle. Même contrôle en local, avec Docker, depuis la racine :
+La CI cherche les failles connues dans ces trois fichiers, sur chaque PR qui change des dépendances et une fois par semaine. Elle échoue sur une faille haute ou critique qui a un correctif. Ne sont pas contrôlés : les outils de développement du front (`devDependencies`) et les plugins Gradle. Même contrôle en local, avec Docker, depuis la racine :
 
 ```sh
 infra/scripts/check-dependencies.sh
@@ -94,6 +94,38 @@ Aucun fichier `.env` à la racine : chaque application porte ses variables.
 | aucun | Port local de PostgreSQL (`POSTGRES_PORT`), seulement si 5432 est déjà pris | `infra/.env` |
 
 `.claude/settings.local.json` est aussi propre à chaque poste et n'est jamais versionné.
+
+## Serveurs MCP de l'agent
+
+`.mcp.json` déclare trois serveurs pour Claude Code, lancés par les scripts de `.claude/mcp/`. Claude Code demande d'approuver chacun au premier lancement ; `/mcp` affiche leur état. Ensuite, l'agent utilise `sonarqube` et `postgres` sans confirmation, puisqu'ils ne font que lire. `playwright` n'est pas autorisé d'office, et ouvrir une adresse, exécuter du code dans la page ou y envoyer un fichier demande toujours une confirmation (`.claude/settings.json`).
+
+| Serveur | Rôle | Demande |
+| --- | --- | --- |
+| `sonarqube` | Lire les alertes, le quality gate et la couverture sur SonarCloud, en lecture seule | Docker, un token SonarCloud |
+| `postgres` | Interroger la base locale de développement, en lecture seule | la base de `infra/docker-compose.dev.yml` |
+| `playwright` | Ouvrir l'application locale dans Google Chrome, avec un profil vide à chaque lancement ; seules les adresses locales du front, de l'API et de Mailpit sont chargées | Google Chrome |
+
+Installation, une fois, puis après chaque changement de `.claude/mcp/package.json` :
+
+```sh
+(cd .claude/mcp && pnpm install)
+```
+
+**Token SonarCloud.** Le créer dans SonarCloud (My Account → Security, type « User token »), puis le ranger dans le trousseau macOS. La commande demande le token sans l'afficher ni le garder dans l'historique :
+
+```sh
+security add-generic-password -s wherely-sonarqube -a "$USER" -w
+```
+
+Ailleurs que sur macOS, ou pour un autre token, définir `SONARQUBE_TOKEN` dans l'environnement de Claude Code : cette variable passe avant le trousseau, mais elle est visible par toutes les commandes que lance l'agent. Préférer le trousseau. L'agent n'a pas le droit de lire le trousseau (`security find-generic-password`), ni d'inspecter un conteneur (`docker inspect`, `docker exec`), où le token est visible. Ne jamais écrire le token dans un fichier du dépôt.
+
+**Rôle en lecture seule de la base.** Le serveur `postgres` se connecte avec le rôle `wherely_readonly`, qui peut lire toutes les tables, y compris celles créées plus tard, et n'en modifier aucune. Il est créé automatiquement avec une base neuve. Sur une base déjà créée, le créer une fois, depuis la racine, sans toucher aux données :
+
+```sh
+docker compose -f infra/docker-compose.dev.yml exec -T postgres psql -U wherely -d wherely < infra/postgres/init/readonly-role.sql
+```
+
+Le serveur `postgres` prend le même port que l'API : `POSTGRES_PORT` du terminal, sinon celui de `infra/.env`, sinon 5432.
 
 ## Dépannage
 

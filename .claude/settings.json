@@ -22,7 +22,9 @@
       "Bash(git push origin refactor/WHR-*)",
       "Bash(git push -u origin refactor/WHR-*)",
       "Bash(git push origin build/WHR-*)",
-      "Bash(git push -u origin build/WHR-*)"
+      "Bash(git push -u origin build/WHR-*)",
+      "mcp__sonarqube",
+      "mcp__postgres"
     ],
     "ask": [
       "Bash(git push)",
@@ -36,7 +38,12 @@
       "Bash(pnpm i *)",
       "Bash(pnpm exec *)",
       "Bash(pnpm create *)",
-      "Bash(docker *)"
+      "Bash(docker *)",
+      "mcp__playwright__browser_navigate",
+      "mcp__playwright__browser_tabs",
+      "mcp__playwright__browser_file_upload",
+      "mcp__playwright__browser_evaluate",
+      "mcp__playwright__browser_run_code_unsafe"
     ],
     "deny": [
       "Read(.env)",
@@ -58,7 +65,10 @@
       "Bash(pnpm dlx *)",
       "Bash(pnpx *)",
       "Bash(rm -rf *)",
-      "Bash(rm -fr *)"
+      "Bash(rm -fr *)",
+      "Bash(security find-generic-password *)",
+      "Bash(docker inspect *)",
+      "Bash(docker exec *)"
     ]
   },
   "hooks": {

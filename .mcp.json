@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "sonarqube": {
+      "command": "sh",
+      "args": ["-c", "exec \"$(git rev-parse --show-toplevel)/.claude/mcp/sonarqube.sh\""]
+    },
+    "postgres": {
+      "command": "sh",
+      "args": ["-c", "exec \"$(git rev-parse --show-toplevel)/.claude/mcp/postgres.sh\""]
+    },
+    "playwright": {
+      "command": "sh",
+      "args": ["-c", "exec \"$(git rev-parse --show-toplevel)/.claude/mcp/playwright.sh\""]
+    }
+  }
+}
