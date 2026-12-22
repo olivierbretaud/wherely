@@ -1,0 +1,13 @@
+{
+  "name": "wherely-mcp",
+  "private": true,
+  "description": "Serveurs MCP de l'agent, en versions figées (voir README.md, « Serveurs MCP de l'agent »)",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "dependencies": {
+    "@bytebase/dbhub": "2.4.0",
+    "@playwright/mcp": "0.0.88"
+  }
+}

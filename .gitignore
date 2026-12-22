@@ -20,6 +20,8 @@ coverage/
 storybook-static/
 playwright-report/
 test-results/
+# Captures du serveur MCP Playwright de l'agent
+.playwright-mcp/
 
 # Build backend (Gradle)
 .gradle/

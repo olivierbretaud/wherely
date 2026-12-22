@@ -1,0 +1,17 @@
+# Configuration de DBHub, lue par postgres.sh, qui fournit POSTGRES_PORT.
+# Rôle wherely_readonly : lecture seule, identifiants fictifs réservés au développement local.
+[[sources]]
+id = "wherely"
+dsn = "postgres://wherely_readonly:wherely_readonly@127.0.0.1:${POSTGRES_PORT}/wherely?sslmode=disable"
+query_timeout = 15
+
+# Seuls ces deux outils sont chargés
+[[tools]]
+name = "execute_sql"
+source = "wherely"
+readonly = true
+max_rows = 200
+
+[[tools]]
+name = "search_objects"
+source = "wherely"

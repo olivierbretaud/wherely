@@ -33,7 +33,8 @@ jobs:
         run: |
           status=0
           git diff --quiet HEAD^1 HEAD -- apps/api/gradle.lockfile apps/web/pnpm-lock.yaml \
-            infra/scripts/check-dependencies.sh .github/workflows/dependencies.yml || status=$?
+            .claude/mcp/pnpm-lock.yaml infra/scripts/check-dependencies.sh .github/workflows/dependencies.yml ||
+            status=$?
           case $status in
             0) echo "changed=false" >>"$GITHUB_OUTPUT" ;;
             1) echo "changed=true" >>"$GITHUB_OUTPUT" ;;

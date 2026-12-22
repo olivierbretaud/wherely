@@ -326,10 +326,10 @@ Les voyageurs accumulent des centaines de photos sans jamais les organiser de ma
 
 ### Qualité et développement agentique
 
-- L'agent `reviewer` vérifie que chaque nouveau comportement a un test ; la couverture et les nouvelles issues sont contrôlées par le quality gate en CI, puis aussi par l'agent quand le serveur MCP SonarQube sera en place (WHR-114)
+- L'agent `reviewer` vérifie que chaque nouveau comportement a un test ; la couverture et les nouvelles issues sont contrôlées par le quality gate en CI, puis aussi par l'agent avec le serveur MCP SonarQube (WHR-114)
 - **Analyse Sonar en local, connectée à SonarCloud** (aucun serveur Sonar local à maintenir) :
   - **SonarQube for IDE** (extension IntelliJ / VS Code) en mode connecté aux projets `olivierbretaud_wherely_api` et `olivierbretaud_wherely_web` : retour immédiat dans l'éditeur, avec exactement les règles et le profil qualité de la CI
-  - **Serveur MCP SonarQube officiel** pour Claude Code (conteneur Docker en stdio, déclaré dans `.mcp.json`) : l'agent consulte les issues et le quality gate de SonarCloud et les corrige avant d'ouvrir sa PR ; token utilisateur en variable d'environnement, jamais dans le dépôt
+  - **Serveur MCP SonarQube officiel** pour Claude Code (conteneur Docker en stdio, déclaré dans `.mcp.json`) : l'agent consulte les issues et le quality gate de SonarCloud, en lecture seule, et les corrige ; accepter ou fermer une issue reste une décision humaine ; token utilisateur dans le trousseau macOS ou en variable d'environnement, jamais dans le dépôt
   - Un serveur SonarQube Community Build local (Docker) est écarté : 2 à 3 Go de RAM, règles à synchroniser à la main, sans bénéfice suffisant par rapport au mode connecté
 - Évolution possible : tests de mutation avec PIT sur le backend, pour mesurer la capacité réelle des tests à détecter les erreurs
 
@@ -1086,7 +1086,7 @@ erDiagram
 - **Modèle de conception** : diagramme Mermaid ci-dessus, recopié dans `docs/database/model.md` ; mis à jour à la main (ou par l'agent) à chaque décision de modélisation ; affiché par GitHub, Notion et l'aperçu Markdown de l'IDE
 - **Schéma réel généré** : `infra/scripts/db-docs.sh` démarre un PostgreSQL temporaire (Docker), applique les changesets Liquibase et lance **tbls**, qui produit `docs/database/schema/` (une page Markdown par table, colonnes, index, contraintes, diagramme Mermaid)
 - **Contrôle en CI** : `tbls diff` fait échouer la PR si la documentation générée ne correspond plus au schéma
-- **Développement agentique** : skill `/new-changeset` (crée le changeset Liquibase, lance `infra/scripts/db-docs.sh`, met à jour `model.md` si le modèle change) ; serveur MCP PostgreSQL en lecture seule sur la base locale pour que l'agent consulte le schéma réel
+- **Développement agentique** : skill `/new-changeset` (crée le changeset Liquibase, lance `infra/scripts/db-docs.sh`, met à jour `model.md` si le modèle change) ; serveur MCP PostgreSQL (DBHub) sur la base locale pour que l'agent consulte le schéma réel, avec le rôle `wherely_readonly`, qui ne peut modifier aucune table
 - Commentaires de tables et de colonnes définis dans les changesets Liquibase (`remarks`), repris automatiquement par tbls
 
 ### Structure du code
