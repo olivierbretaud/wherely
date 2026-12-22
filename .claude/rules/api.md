@@ -10,7 +10,7 @@ Java 25, Spring Boot 4, Gradle (Kotlin DSL). Package racine : `app.wherely`. Tou
 ## Commandes
 
 - `./gradlew bootRun` : démarre l'API ; santé sur `/actuator/health`. Demande le PostgreSQL de `infra/docker-compose.dev.yml`
-- `./gradlew test` : tests, Docker démarré (Testcontainers) ; un seul : `./gradlew test --tests '*ApiApplicationTests'`
+- `./gradlew test` : tests, Docker démarré (Testcontainers) ; un seul : `./gradlew test --tests '*ApiApplicationTests'`. Jamais deux commandes qui lancent les tests (`test`, `check`, `build`) en même temps dans ce dossier : elles écrivent dans le même `build/` et échouent toutes les deux. `bootRun` peut tourner pendant les tests
 - `./gradlew build` : compilation, vérification du format, tests et jar
 - `./gradlew spotlessApply` : formate le Java (palantir-java-format) ; `./gradlew spotlessCheck` : vérifie
 - `./gradlew generateOpenApiDocs` : régénère le contrat `openapi.json` (démarre l'API sur le port 18080, avec le même PostgreSQL que `bootRun`)

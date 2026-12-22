@@ -25,9 +25,14 @@ echo 'id("com.diffplug.spotless")' >apps/api/build.gradle.kts
 echo 'class A {}' >apps/api/A.java
 echo 'const a = 1' >apps/web/src/a.ts
 
-# Faux outils : chaque appel est noté dans calls ; les tests échouent si le fichier « casse » existe
+# Faux outils : chaque appel est noté dans calls ; les tests échouent si le fichier « casse » existe,
+# ou comme lors d'une collision avec d'autres tests si « collision » existe. « autre-pendant » simule
+# d'autres tests de l'API qui démarrent pendant l'exécution (voir les faux pgrep, ps et lsof).
 fake() {
-  printf '#!/usr/bin/env bash\necho "%s $*" >>"%s/calls"\n[[ ! -e "%s/casse" ]] || { echo "test rouge"; exit 1; }\n' "$1" "$tmp" "$tmp" >"$2"
+  printf '#!/usr/bin/env bash\necho "%s $*" >>"%s/calls"\n' "$1" "$tmp" >"$2"
+  printf '[[ ! -e "%s/autre-pendant" ]] || cp "%s/autre-pendant" "%s/proc"\n' "$tmp" "$tmp" "$tmp" >>"$2"
+  printf '[[ ! -e "%s/collision" ]] || { echo "NoSuchFileException: build/test-results/test/binary/in-progress-results-generic.bin"; exit 1; }\n' "$tmp" >>"$2"
+  printf '[[ ! -e "%s/casse" ]] || { echo "test rouge"; exit 1; }\n' "$tmp" >>"$2"
   chmod +x "$2"
 }
 fake gradlew apps/api/gradlew
@@ -141,6 +146,38 @@ mv apps/web/node_modules "$tmp/node_modules"
 expect "Biome pas installé : rien" "0" "$(format "$repo/apps/web/src/a.ts")"
 
 echo "# run-tests"
+# Autres programmes Gradle simulés : « proc » contient « pid|dossier courant|tâches », « ouvert » le fichier
+# de résultats tenu ouvert par un build lancé depuis l'éditeur. « restant » : nombre de vérifications
+# avant que ces autres tests se terminent.
+export FAKE=$tmp
+cat >"$tmp/bin/pgrep" <<'EOF'
+#!/usr/bin/env bash
+[[ -f "$FAKE/proc" ]] || exit 1
+IFS='|' read -r pid _ tasks <"$FAKE/proc"
+grep -qE -- "${*: -1}" <<<"java -jar /gradle/wrapper/gradle-wrapper.jar $tasks" && echo "$pid"
+EOF
+cat >"$tmp/bin/ps" <<'EOF'
+#!/usr/bin/env bash
+[[ -f "$FAKE/proc" ]] || exit 1
+IFS='|' read -r pid _ tasks <"$FAKE/proc"
+[[ "${*: -1}" == "$pid" ]] && echo "java -jar /gradle/wrapper/gradle-wrapper.jar $tasks"
+EOF
+cat >"$tmp/bin/lsof" <<'EOF'
+#!/usr/bin/env bash
+if [[ "$1" == -t ]]; then
+  if [[ -f "$FAKE/restant" ]]; then
+    n=$(cat "$FAKE/restant")
+    if ((n > 0)); then echo $((n - 1)) >"$FAKE/restant"; else rm -f "$FAKE/restant" "$FAKE/proc" "$FAKE/ouvert"; fi
+  fi
+  [[ -f "$FAKE/ouvert" && "$2" == "$(cat "$FAKE/ouvert")" ]] && echo 4343
+  exit 0
+fi
+[[ -f "$FAKE/proc" ]] || exit 0
+IFS='|' read -r pid dir _ <"$FAKE/proc"
+[[ "$3" == "$pid" ]] && printf 'p%s\nfcwd\nn%s\n' "$pid" "$dir"
+exit 0
+EOF
+chmod +x "$tmp/bin/pgrep" "$tmp/bin/ps" "$tmp/bin/lsof"
 stop() { # outils appelés, puis code de sortie
   : >"$tmp/calls"
   jq -n --arg d "$repo" --argjson a "${1:-false}" '{cwd: $d, stop_hook_active: $a}' |
@@ -172,6 +209,60 @@ expect "échec répété : rend la main" "gradlew 0" "$(stop true)"
 expect "échec répété : avertissement" "true" "$(jq '.systemMessage | contains("test rouge")' "$tmp/out")"
 expect "échec déjà signalé : pas relancé" "0" "$(stop)"
 expect "index de l'utilisateur intact" "$before" "$(git status --porcelain)"
+
+echo "# run-tests, autres tests de l'API en cours"
+# Attente longue par défaut : la boucle s'arrête dès que les autres tests finissent. Attente
+# d'une seconde (court) seulement quand ils ne finissent jamais.
+export RUN_TESTS_WAIT=30 RUN_TESTS_POLL=0
+court() { RUN_TESTS_WAIT=1 stop "$@"; }
+mv "$tmp/casse" "$tmp/repare"
+api=$repo/apps/api
+n=0
+change() { n=$((n + 1)) && echo "class E$n {}" >"apps/api/E$n.java"; } # nouveau contenu de l'API
+message() { jq -r '.systemMessage // empty' "$tmp/out"; }
+contient() { [[ "$(message)" == *"$1"* ]] && echo oui || echo "$(message)"; }
+
+change && echo "4242|$api|bootRun" >"$tmp/proc"
+expect "bootRun en cours : tests lancés sans attendre" "gradlew 0" "$(court)"
+change && echo "4242|$api|bootRun -x test --exclude-task check" >"$tmp/proc"
+expect "bootRun -x test en cours : tests lancés sans attendre" "gradlew 0" "$(court)"
+change && echo "4242|$tmp/autre/apps/api|test" >"$tmp/proc"
+expect "tests dans un autre dossier : pas d'attente" "gradlew 0" "$(court)"
+change && echo "4242|$api|test --console=plain" >"$tmp/proc" && echo 3 >"$tmp/restant"
+expect "tests en cours qui se terminent : lancés ensuite" "gradlew 0" "$(stop)"
+expect "tests en cours qui se terminent : attendus" non "$([[ -e "$tmp/restant" ]] && echo oui || echo non)"
+change && echo "4242|$api|:check" >"$tmp/proc"
+expect "tests en cours trop longs : non lancés" "0" "$(court)"
+expect "tests en cours trop longs : signalé" oui "$(contient "non lancés")"
+expect "tests non lancés : aucun succès annoncé" oui "$([[ "$(message)" != *"réussis"* ]] && echo oui)"
+rm "$tmp/proc"
+expect "tests non lancés : relancés ensuite" "gradlew 0" "$(stop)"
+change && echo "4242|$api|build -x test" >"$tmp/proc"
+expect "build -x test en cours : attendu aussi (même build/)" "0" "$(court)"
+# Sans lsof, le dossier courant du processus se lit dans /proc (Linux), absent pour ce faux processus
+expect "sans lsof ni /proc : tests lancés comme avant, sans erreur" "gradlew 0" "$(RUN_TESTS_LSOF=outil-absent court)"
+rm "$tmp/proc"
+change && echo "$api/build/test-results/test/binary/in-progress-results-generic.bin" >"$tmp/ouvert"
+expect "tests lancés depuis l'éditeur : non lancés" "0" "$(court)"
+expect "tests lancés depuis l'éditeur : signalé" oui "$(contient "non lancés")"
+rm "$tmp/ouvert"
+expect "tests lancés depuis l'éditeur : relancés ensuite" "gradlew 0" "$(stop)"
+echo 'const a = 3' >apps/web/src/a.ts
+change && echo "4242|$api|build" >"$tmp/proc"
+expect "API occupée : front testé quand même" "pnpm 0" "$(court)"
+expect "API occupée : succès du front annoncé" oui "$(contient "Tests réussis : apps/web")"
+expect "API occupée : API signalée" oui "$(contient "apps/api non lancés")"
+rm "$tmp/proc"
+touch "$tmp/collision"
+expect "collision : pas de correction demandée" "gradlew 0" "$(stop)"
+expect "collision : signalée" oui "$(contient "en même temps")"
+rm "$tmp/collision"
+expect "collision : relancés ensuite" "gradlew 0" "$(stop)"
+change && mv "$tmp/repare" "$tmp/casse" && echo "4242|$api|test" >"$tmp/autre-pendant"
+expect "échec pendant d'autres tests : collision probable" "gradlew 0" "$(stop)"
+expect "échec pendant d'autres tests : signalé" oui "$(contient "en même temps")"
+rm "$tmp/autre-pendant" "$tmp/proc"
+expect "échec sans autres tests : correction demandée" "gradlew 2" "$(stop)"
 
 echo
 if [[ $failures -eq 0 ]]; then echo "Tous les tests passent."; else echo "$failures échec(s)."; exit 1; fi
