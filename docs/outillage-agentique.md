@@ -18,7 +18,7 @@ Réglages personnels, ignorés par Git : `.claude/settings.local.json`.
 ## Parcours d'un ticket
 
 1. **Lecture dans Notion** : l'agent lit le ticket dans la base « Tâches Wherely » avant de le proposer ou de le commencer. Un ticket peut avoir été abandonné, reporté ou déjà fait.
-2. **Plan** : l'agent propose un plan, qu'un humain valide avant toute modification. Une fonctionnalité complexe demande en plus une spec validée dans [`specs/`](specs/README.md).
+2. **Plan** : par pratique de l'équipe, l'agent propose un plan, validé par un humain avant toute modification ; aucun outil du dépôt ne l'impose. Une fonctionnalité complexe demande en plus une spec validée dans [`specs/`](specs/README.md).
 3. **Tests d'abord** : pour une règle métier, un droit ou un endpoint, le sous-agent `test-writer` écrit les tests à partir des critères d'acceptation. Ils échouent tant que le code n'existe pas.
 4. **Code** : l'agent implémente sur une branche `<type>/WHR-xx-description` ([CONTRIBUTING.md](../CONTRIBUTING.md)). Après chaque modification de fichier, `format.sh` le formate ; en fin de tâche, `run-tests.sh` lance les tests.
 5. **Relecture** : le sous-agent `reviewer` relit la branche et classe les problèmes ; l'agent corrige les points bloquants ou explique pourquoi ils ne s'appliquent pas.
@@ -33,11 +33,7 @@ Chaque appel d'outil est comparé aux trois listes de la section `permissions` d
 - **`ask`**, l'agent demande une confirmation. Exemples : toute commande `docker`, `pnpm add` et `pnpm install`, un push sans branche explicite ou qui supprime une branche, l'ouverture d'une adresse ou d'un onglet avec Playwright
 - **`deny`**, l'appel est refusé. Exemples : lire un `.env` (sauf `apps/web/.env` et les `.env.example`), `git push --force` ou vers `main`, `rm -rf`, `pnpm dlx`, `docker exec`, lire le trousseau macOS, supprimer dans Notion, le connecteur Notion de claude.ai
 
-`deny` l'emporte sur `ask`, qui l'emporte sur `allow`. Seule exception : une règle `Read(!chemin)` assouplit la règle `Read` placée avant elle.
-
-Quand une commande est refusée, l'agent ne la contourne pas sous une autre forme (un script, un autre outil) : il demande à l'utilisateur.
-
-**Ajouter une règle** : dans une PR, la plus étroite possible, par exemple `Bash(pnpm test *)` plutôt que `Bash(pnpm *)`. En cas de doute, la mettre dans `ask`. Un réglage propre à un poste va dans `.claude/settings.local.json`.
+Un refus l'emporte sur une demande, qui l'emporte sur une autorisation. Quand une commande est refusée, l'agent ne cherche pas d'autre chemin : il demande à l'utilisateur. Pour ajouter une règle, la plus étroite possible, passer par une PR. L'énoncé exact de ces règles, avec l'exception `Read(!chemin)` : [`CLAUDE.md`](../CLAUDE.md), « Permissions de l'agent ». Un réglage propre à un poste va dans `.claude/settings.local.json`.
 
 ## Hooks
 
@@ -68,7 +64,7 @@ Précisions sur `run-tests.sh` :
 
 - Une application dont le contenu n'a pas changé depuis le dernier passage réussi n'est pas retestée
 - En cas d'échec, l'agent reçoit la sortie des tests et doit corriger, sans affaiblir les tests. Nouvel échec juste après : le hook rend la main avec un avertissement, pour ne pas tourner en boucle
-- Si d'autres tests de l'API tournent dans le même dossier (un terminal, l'éditeur), il attend au plus 2 minutes, puis ne lance pas les siens et le signale ; ils sont relancés à la fin de la tâche suivante
+- Si d'autres tests de l'API tournent dans le même dossier (un terminal, l'éditeur), il les attend un temps limité : voir [`CLAUDE.md`](../CLAUDE.md), « Hooks de l'agent »
 
 ## Sous-agents
 
