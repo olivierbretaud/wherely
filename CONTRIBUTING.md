@@ -86,8 +86,8 @@ BREAKING CHANGE: le champ startDate n'existe plus dans TravelDto, utiliser start
 
 - **commitlint** (`@commitlint/config-conventional`, types et portées ci-dessus) appliqué en CI au titre de PR (voir ci-dessous), configuré et testé dans `.github/commitlint/` ; plus de hook `commit-msg` local depuis la suppression du workspace pnpm (ADR-5)
 - **Titre de PR vérifié en CI** : les PR vers `main` sont fusionnées en squash, c'est donc le titre de la PR qui devient le commit final ; un workflow refuse tout titre non conforme
-- **release-please** lit l'historique de `main` pour calculer la version et générer `CHANGELOG.md` et la release GitHub
-- **Agent** : les règles sont rappelées dans le `CLAUDE.md` racine ; l'agent choisit le type et la portée, et le skill `/open-pr` génère un titre de PR conforme
+- **release-please** (prévu, pas encore en place) lira l'historique de `main` pour calculer la version et générer `CHANGELOG.md` et la release GitHub
+- **Agent** : les règles sont rappelées dans le `CLAUDE.md` racine ; l'agent choisit le type et la portée. Prévu : un skill `/open-pr` qui générera un titre de PR conforme
 
 ## Pull requests de tâche (vers main)
 
