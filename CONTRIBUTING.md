@@ -94,7 +94,7 @@ BREAKING CHANGE: le champ startDate n'existe plus dans TravelDto, utiliser start
 - Une tâche = une branche = une PR, idéalement moins de 400 lignes modifiées hors code généré
 - PR en brouillon (draft) tant que le travail est en cours
 - Modèle de PR (`.github/pull_request_template.md`) : lien vers la tâche WHR-xx, résumé, choix techniques, checklist (tests, contrat OpenAPI, traductions fr / en, story Storybook, changeset Liquibase, captures d'écran)
-- Conditions de fusion : CI verte (tests, lint, quality gate SonarCloud), revue par l'agent `reviewer` puis relecture humaine, discussions résolues, branche à jour avec `main`
+- Conditions de fusion : CI verte (tests, lint, quality gate SonarCloud), revue par l'agent `reviewer` puis relecture humaine, discussions résolues, branche à jour avec `main`. CI en échec : [docs/ci.md](docs/ci.md), « La CI échoue, que faire »
 - Fusion en **squash merge** (un commit propre par tâche), branche supprimée après fusion ; la fusion ne déploie pas
 
 ## Pull request de release (release-please)
