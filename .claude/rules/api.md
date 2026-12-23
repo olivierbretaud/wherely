@@ -44,6 +44,8 @@ Port 8080, modifiable par `SERVER_PORT` dans `.env` (chargé au démarrage, facu
 - Un changeset par fichier, `changes/NNN-description.yaml`, ajouté à la fin du changelog maître ; `id` identique au nom du fichier, `author: wherely`
 - Commenter chaque table et chaque colonne (`remarks`) ; nommer les contraintes (`pk_<table>`). Modèle : `001-create-ref-locale.yaml`
 - Un changeset commité ne se modifie plus
+- Un changeset ne mentionne jamais `wherely_readonly` : ce rôle n'existe qu'en développement, et ses droits sur les nouvelles tables viennent de `ALTER DEFAULT PRIVILEGES` (`infra/postgres/init/readonly-role.sql`)
+- Après tout changeset : `infra/scripts/db-docs.sh` depuis la racine du dépôt (Docker démarré), puis versionner `docs/database/schema/`, jamais modifié à la main. Après un changement de version de Liquibase ou du pilote PostgreSQL, mettre à jour les versions en tête du script
 
 ## Tests
 

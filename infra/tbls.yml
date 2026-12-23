@@ -1,0 +1,18 @@
+# Configuration de tbls, lancé par infra/scripts/db-docs.sh : documentation du schéma réel dans
+# docs/database/schema/, générée à partir des changesets Liquibase. Ne pas modifier ces fichiers à la main.
+# La base (TBLS_DSN) et le dossier de sortie (TBLS_DOC_PATH) sont fournis par le script.
+
+# Titre de la documentation : sans le nom de la base, qui suit le nom provisoire du produit (ADR-25)
+name: Schéma de la base
+
+# Tables techniques de Liquibase : sans intérêt pour la documentation
+exclude:
+  - databasechangelog
+  - databasechangeloglock
+
+er:
+  format: mermaid
+
+format:
+  # Colonnes des tableaux Markdown alignées : fichiers plus lisibles dans un diff
+  adjust: true

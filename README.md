@@ -70,6 +70,14 @@ Après une modification d'endpoint, régénérer le contrat puis les types du fr
 (cd apps/web && pnpm gen:api)                    # apps/web/src/api/generated/schema.ts
 ```
 
+### Documentation du schéma
+
+Après un nouveau changeset Liquibase, régénérer la documentation du schéma (`docs/database/schema/`) et la commiter. La CI échoue si elle n'est pas à jour. Le script demande Docker, mais pas la base de développement, qu'il ne touche pas ; depuis la racine :
+
+```sh
+infra/scripts/db-docs.sh
+```
+
 ### Dépendances
 
 Les versions exactes des dépendances sont figées dans `apps/api/gradle.lockfile` (hors plugins Gradle), `apps/web/pnpm-lock.yaml` et `.claude/mcp/pnpm-lock.yaml` (serveurs MCP de l'agent). Les mises à jour se font à la main. Après un changement de dépendance dans `apps/api/build.gradle.kts`, mettre le fichier à jour et le commiter :
