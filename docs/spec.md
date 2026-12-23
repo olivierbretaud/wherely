@@ -1228,6 +1228,8 @@ apps/web/src/
 wherely/
 ├── CLAUDE.md                  ← règles communes, carte du dépôt, commandes de chaque application
 ├── README.md                  ← démarrage : Compose, API, web
+├── CONTRIBUTING.md            ← convention de commits, types et portées, pull requests
+├── .mcp.json                  ← serveurs MCP de l'agent (Playwright, SonarQube, PostgreSQL, Notion)
 ├── apps/
 │   ├── api/                   ← backend Spring Boot autonome (Gradle wrapper, core / engine)
 │   │   ├── openapi.json       ← contrat généré par ./gradlew generateOpenApiDocs, versionné
@@ -1243,30 +1245,37 @@ wherely/
 │   ├── mobile/                ← (évolution) application native Expo / React Native
 │   └── site/                  ← (évolution) site vitrine statique
 ├── infra/
-│   ├── docker-compose.yml     ← production : Caddy, API, PostgreSQL, sauvegardes
 │   ├── docker-compose.dev.yml ← développement local : PostgreSQL, Mailpit
-│   ├── Caddyfile
+│   ├── postgres/init/         ← scripts SQL joués à la création de la base locale (rôle wherely_readonly)
 │   ├── .env.example           ← modèle des secrets de production (copié en /opt/wherely/.env)
-│   ├── ansible/               ← playbook d'installation du VPS (rôles base, users, ssh, firewall, docker, app)
-│   ├── README.md              ← runbook d'exploitation
-│   └── scripts/               ← déploiement, retour arrière (rollback.sh), sauvegarde, documentation du schéma (db-docs.sh), failles des dépendances (check-dependencies.sh)
+│   ├── scripts/               ← check-dependencies.sh (failles des dépendances) ; prévus : déploiement, retour arrière (rollback.sh), sauvegarde, documentation du schéma (db-docs.sh)
+│   ├── docker-compose.yml     ← (prévu, sprint 2) production : Caddy, API, PostgreSQL, sauvegardes
+│   ├── Caddyfile              ← (prévu, sprint 2)
+│   ├── ansible/               ← (prévu, sprint 2) playbook d'installation du VPS (rôles base, users, ssh, firewall, docker, app)
+│   └── README.md              ← (prévu, sprint 2) runbook d'exploitation
 ├── docs/
 │   ├── spec.md                ← cahier des charges (version Markdown)
-│   ├── database/              ← model.md (diagramme Mermaid) et schema/ (généré par tbls)
+│   ├── database/              ← model.md (diagramme Mermaid) ; schema/ (prévu, généré par tbls)
 │   └── specs/                 ← spécifications fonctionnelles validées (SPEC-xx-….md)
 ├── .claude/                   ← outillage agentique, jamais dans apps/
 │   ├── rules/                 ← conventions par application (api.md, web.md), chargées selon le dossier modifié
 │   ├── settings.json          ← permissions partagées de l'agent
-│   ├── skills/                ← procédures réutilisables (nouveau module, changeset…)
-│   └── agents/                ← sous-agents spécialisés (revue de code…)
-├── .github/workflows/
-│   ├── api.yml                ← build, tests et analyse si apps/api/** ou infra/docker-compose.dev.yml change ; sinon vérification ignorée
-│   ├── web.yml                ← idem si apps/web/** ou apps/api/openapi.json change
-│   ├── dependencies.yml       ← failles connues dans les dépendances (Trivy), sur PR et chaque semaine
-│   ├── pr-title.yml           ← titre de PR vérifié par commitlint (.github/commitlint/)
-│   └── deploy.yml
+│   ├── agents/                ← sous-agents spécialisés (reviewer, test-writer)
+│   ├── hooks/                 ← protection des fichiers, garde des sous-agents, formatage, tests de fin de tâche ; leurs tests dans hooks/tests/
+│   ├── mcp/                   ← lanceurs des serveurs MCP locaux déclarés dans .mcp.json
+│   └── skills/                ← (prévu) procédures réutilisables (nouveau module, changeset…)
+├── .github/
+│   ├── commitlint/            ← configuration et tests de commitlint
+│   └── workflows/
+│       ├── api.yml            ← build, tests et analyse si apps/api/** ou infra/docker-compose.dev.yml change ; sinon vérification ignorée
+│       ├── web.yml            ← idem si apps/web/** ou apps/api/openapi.json change
+│       ├── dependencies.yml   ← failles connues dans les dépendances (Trivy), sur PR et chaque semaine
+│       ├── pr-title.yml       ← titre de PR vérifié par commitlint
+│       └── deploy.yml         ← (prévu, sprint 2) déploiement sur le VPS
 └── .gitignore
 ```
+
+Les entrées marquées « prévu » n'existent pas encore dans le dépôt.
 
 ### Outillage
 
@@ -1291,7 +1300,7 @@ wherely/
 - Un `CLAUDE.md` racine pour les règles communes ; un fichier par application dans `.claude/rules/` pour les conventions spécifiques, limité à son dossier par `paths`
 - Aucun fichier `.env` à la racine : chaque application porte ses variables et leur modèle versionné (`apps/api/.env.example`, `apps/web/.env` sans secret, `infra/.env.example`). Exception : le port local de PostgreSQL, dans `infra/.env`, lu par Docker Compose et par l'API
 - Fichiers propres à chaque poste (`.claude/settings.local.json`, `.env` de l'API et d'`infra`, `.env.local` du front) exclus du dépôt via `.gitignore`
-- Chaque décision d'architecture importante est consignée dans un ADR : registre dans [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c) (25 ADR, dont trois au statut « Proposé »), seule source : les ADR ne sont pas recopiés dans le dépôt
+- Chaque décision d'architecture importante est consignée dans un ADR : registre dans [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c), seule source : les ADR ne sont pas recopiés dans le dépôt
 
 ### Accès de l'agent à Notion
 
