@@ -25,7 +25,7 @@ erDiagram
     ref_user_role ||--o{ users : "role"
 
     ref_user_role {
-        text code PK "user, admin (valeur stockée dans users.role)"
+        text code PK "USER, ADMIN (valeur stockée dans users.role)"
         int sort_order "ordre d'affichage"
         boolean is_active "retrait sans casser l'historique"
         text description "documentation, reprise par tbls"
@@ -38,30 +38,30 @@ erDiagram
 ```
 
 - **Structure commune** : `code` (clé primaire, valeur stockée telle quelle dans la table qui l'utilise), `sort_order`, `is_active`, `description`
-- **Le code sert de clé primaire** : `users.role` contient `'admin'`, avec une clé étrangère vers `ref_user_role.code` ; les données restent lisibles sans jointure et la base refuse toute valeur inconnue
+- **Le code sert de clé primaire** : `users.role` contient `'ADMIN'`, avec une clé étrangère vers `ref_user_role.code` ; les données restent lisibles sans jointure et la base refuse toute valeur inconnue
 - **Enum Java en miroir** (`UserRole.USER`, `UserRole.ADMIN`), mappé en `@Enumerated(EnumType.STRING)` ; un test d'intégration vérifie que chaque enum et sa table contiennent exactement les mêmes valeurs
-- **Libellés hors base** : traduits par le front dans `fr.json` / `en.json` (clé `ref.user_role.admin`), comme le reste de l'interface
+- **Libellés hors base** : traduits par le front dans `fr.json` / `en.json` (clé `ref.user_role.ADMIN`), comme le reste de l'interface
 - **Valeurs chargées par Liquibase**, un changeset par table ; ajouter ou retirer une valeur passe par un changeset et une PR ; une valeur retirée passe à `is_active = false` sans être supprimée si elle est encore utilisée
-- Nommage : préfixe `ref_`, noms et codes en anglais, minuscules séparées par des tirets bas
+- Nommage : préfixe `ref_` et noms de tables en minuscules ; codes en anglais, en majuscules séparées par des tirets bas, égaux aux noms des constantes de l'enum Java (`ADMIN`, `PENDING_VERIFICATION`), sans convertisseur (ADR-23). Exception provisoire : `ref_locale` contient `fr` et `en`, le format de ses codes sera tranché avec le premier ticket qui crée son enum
 
 | Table de référence | Valeurs initiales | Utilisée par |
 | --- | --- | --- |
-| `ref_user_role` | user, admin | `users.role` |
-| `ref_user_status` | active, disabled | `users.status` |
+| `ref_user_role` | USER, ADMIN | `users.role` |
+| `ref_user_status` | ACTIVE, DISABLED | `users.status` |
 | `ref_locale` | fr, en | `users.locale` |
-| `ref_theme` | dark, light | `users.theme` |
-| `ref_travel_role` | owner, contributor, reader | `travel_members.role`, `travel_invitations.role` (owner exclu par contrainte) |
-| `ref_invitation_status` | pending, accepted, expired, cancelled | `travel_invitations.status` |
-| `ref_media_type` | photo, video | `medias.type` |
-| `ref_storage_provider` | cloudinary, s3 | `medias.storage_provider` |
-| `ref_geocoding_source` | photon, geonames, manual | `medias.geocoding_source` |
-| `ref_report_reason` | inappropriate, copyright, privacy, spam, other | `reports.reason` |
-| `ref_report_status` | open, resolved, rejected | `reports.status` |
-| `ref_privacy_request_type` | access, export, rectification, erasure | `privacy_requests.type` |
-| `ref_privacy_request_status` | open, done, rejected | `privacy_requests.status` |
-| `ref_legal_document` | terms, privacy | `legal_acceptances.document` |
-| `ref_auth_event_type` | register, email\_verified, login, login\_failed, account\_locked, logout, token\_refreshed, token\_reuse\_detected, password\_reset\_requested, password\_reset, password\_changed, email\_changed | `auth_events.type` |
-| `ref_admin_action` | view\_report, hide\_content, delete\_content, warn\_user, reject\_report, disable\_account, enable\_account, delete\_account, view\_auth\_events, revoke\_sessions, handle\_privacy\_request | `admin_audit_log.action` |
+| `ref_theme` | DARK, LIGHT | `users.theme` |
+| `ref_travel_role` | OWNER, CONTRIBUTOR, READER | `travel_members.role`, `travel_invitations.role` (OWNER exclu par contrainte) |
+| `ref_invitation_status` | PENDING, ACCEPTED, EXPIRED, CANCELLED | `travel_invitations.status` |
+| `ref_media_type` | PHOTO, VIDEO | `medias.type` |
+| `ref_storage_provider` | CLOUDINARY, S3 | `medias.storage_provider` |
+| `ref_geocoding_source` | PHOTON, GEONAMES, MANUAL | `medias.geocoding_source` |
+| `ref_report_reason` | INAPPROPRIATE, COPYRIGHT, PRIVACY, SPAM, OTHER | `reports.reason` |
+| `ref_report_status` | OPEN, RESOLVED, REJECTED | `reports.status` |
+| `ref_privacy_request_type` | ACCESS, EXPORT, RECTIFICATION, ERASURE | `privacy_requests.type` |
+| `ref_privacy_request_status` | OPEN, DONE, REJECTED | `privacy_requests.status` |
+| `ref_legal_document` | TERMS, PRIVACY | `legal_acceptances.document` |
+| `ref_auth_event_type` | REGISTER, EMAIL\_VERIFIED, LOGIN, LOGIN\_FAILED, ACCOUNT\_LOCKED, LOGOUT, TOKEN\_REFRESHED, TOKEN\_REUSE\_DETECTED, PASSWORD\_RESET\_REQUESTED, PASSWORD\_RESET, PASSWORD\_CHANGED, EMAIL\_CHANGED | `auth_events.type` |
+| `ref_admin_action` | VIEW\_REPORT, HIDE\_CONTENT, DELETE\_CONTENT, WARN\_USER, REJECT\_REPORT, DISABLE\_ACCOUNT, ENABLE\_ACCOUNT, DELETE\_ACCOUNT, VIEW\_AUTH\_EVENTS, REVOKE\_SESSIONS, HANDLE\_PRIVACY\_REQUEST | `admin_audit_log.action` |
 
 - Les futurs référentiels suivent la même règle, par exemple `ref_tag` pour les tags et activités (Should have), qui pourra porter des attributs supplémentaires (icône)
 - Dans le diagramme ci-dessous, les tables de référence et leurs relations sont dessinées avec leur seule colonne `code` et ses valeurs initiales ; les colonnes communes (`sort_order`, `is_active`, `description`) sont omises pour la lisibilité
@@ -175,7 +175,7 @@ erDiagram
         uuid travel_id FK
         uuid invited_by FK
         text email
-        text role FK "ref_travel_role (sauf owner)"
+        text role FK "ref_travel_role (sauf OWNER)"
         text token_hash UK
         timestamptz expires_at "7 jours"
         text status FK "ref_invitation_status"
@@ -243,11 +243,11 @@ erDiagram
     }
 
     ref_user_role {
-        text code PK "user, admin"
+        text code PK "USER, ADMIN"
     }
 
     ref_user_status {
-        text code PK "active, disabled"
+        text code PK "ACTIVE, DISABLED"
     }
 
     ref_locale {
@@ -255,55 +255,55 @@ erDiagram
     }
 
     ref_theme {
-        text code PK "dark, light"
+        text code PK "DARK, LIGHT"
     }
 
     ref_travel_role {
-        text code PK "owner, contributor, reader"
+        text code PK "OWNER, CONTRIBUTOR, READER"
     }
 
     ref_invitation_status {
-        text code PK "pending, accepted, expired, cancelled"
+        text code PK "PENDING, ACCEPTED, EXPIRED, CANCELLED"
     }
 
     ref_media_type {
-        text code PK "photo, video"
+        text code PK "PHOTO, VIDEO"
     }
 
     ref_storage_provider {
-        text code PK "cloudinary, s3"
+        text code PK "CLOUDINARY, S3"
     }
 
     ref_geocoding_source {
-        text code PK "photon, geonames, manual"
+        text code PK "PHOTON, GEONAMES, MANUAL"
     }
 
     ref_report_reason {
-        text code PK "inappropriate, copyright, privacy, spam, other"
+        text code PK "INAPPROPRIATE, COPYRIGHT, PRIVACY, SPAM, OTHER"
     }
 
     ref_report_status {
-        text code PK "open, resolved, rejected"
+        text code PK "OPEN, RESOLVED, REJECTED"
     }
 
     ref_privacy_request_type {
-        text code PK "access, export, rectification, erasure"
+        text code PK "ACCESS, EXPORT, RECTIFICATION, ERASURE"
     }
 
     ref_privacy_request_status {
-        text code PK "open, done, rejected"
+        text code PK "OPEN, DONE, REJECTED"
     }
 
     ref_legal_document {
-        text code PK "terms, privacy"
+        text code PK "TERMS, PRIVACY"
     }
 
     ref_auth_event_type {
-        text code PK "register, login, login_failed, … (12 valeurs)"
+        text code PK "REGISTER, LOGIN, LOGIN_FAILED, … (12 valeurs)"
     }
 
     ref_admin_action {
-        text code PK "view_report, hide_content, … (11 valeurs)"
+        text code PK "VIEW_REPORT, HIDE_CONTENT, … (11 valeurs)"
     }
 ```
 
