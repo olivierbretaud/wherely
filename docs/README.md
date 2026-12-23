@@ -4,7 +4,7 @@ Point d'entrée de la documentation du projet. Pour installer et démarrer les a
 
 ## Projet
 
-Le cahier des charges, les spécifications et les ADR ne vivent que dans Notion, lisible par les personnes invitées : ils ne sont pas recopiés dans le dépôt.
+Le cahier des charges, les spécifications et les ADR ne vivent que dans Notion, lisible par les personnes invitées : ils ne sont pas recopiés dans le dépôt, hormis les copies signalées comme telles (matrice des droits, modèle de données, guide de contribution).
 
 - [Cahier des charges](https://app.notion.com/p/41db1edbc9ba804f8f7be5d2f9aa96f0) : besoins, règles de gestion, architecture et planning. Volumineux : chercher la section utile (6.8 tests, 7.4 API, 7.5 front, 7.6 dépôt)
 - [Spécifications fonctionnelles](https://app.notion.com/p/41eb1edbc9ba81fbb892f6390fa9251b) : règles exactes d'une fonctionnalité complexe, écrites et validées avant son développement

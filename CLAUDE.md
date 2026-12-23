@@ -9,7 +9,7 @@ Monorepo d'applications indépendantes : chacune s'installe, se teste et se cons
 - `apps/api` : API REST, Java 25 et Spring Boot 4 (Gradle). Conventions : `.claude/rules/api.md`
 - `apps/web` : front React 19, TypeScript et Vite (pnpm). Conventions : `.claude/rules/web.md`
 - `infra` : Docker Compose de développement ; production à venir
-- `docs` : documentation technique (API, CI, outillage agentique, modèle de données, matrice des droits). Le cahier des charges, les spécifications et les ADR ne sont que dans Notion
+- `docs` : documentation technique (API, CI, outillage agentique, modèle de données, matrice des droits)
 - `.claude` : outillage de l'agent. `rules/` contient les conventions de chaque application, chargées quand on travaille dans son dossier. Aucun fichier destiné à l'agent dans `apps/`
 
 Seul lien prévu entre les deux applications : le contrat OpenAPI `apps/api/openapi.json`, généré par l'API et lu par le front. Après une modification d'endpoint : `./gradlew generateOpenApiDocs` dans `apps/api`, puis `pnpm gen:api` dans `apps/web`. Ne jamais modifier à la main `openapi.json` ni `apps/web/src/api/generated/`.
@@ -54,7 +54,7 @@ Ports, prérequis et ports déjà pris : `README.md`.
 
 ## Sous-agents
 
-Définis dans `.claude/agents/`. Ils ne voient pas la conversation : leur transmettre tout le contexte utile.
+Définis dans `.claude/agents/`. Ils ne voient pas la conversation et ne lisent pas Notion : leur transmettre tout le contexte utile, dont le texte complet des critères du ticket et des règles de la spec.
 
 - `test-writer` : avant l'implémentation d'une règle métier, d'un droit ou d'un endpoint. Lui donner les critères d'acceptation complets. Ses tests échouent tant que le code n'existe pas : si le hook de fin de tâche les signale avant l'implémentation, c'est attendu. Le dire à l'utilisateur, sans coder la fonctionnalité s'il ne l'a pas demandée ni modifier ces tests
 - `reviewer` : après l'implémentation, avant d'ouvrir la PR. Corriger les points bloquants, ou expliquer pourquoi ils ne s'appliquent pas
@@ -85,6 +85,6 @@ Déclarés dans `.mcp.json`, lancés par `.claude/mcp/` sauf `notion` (installat
 - Sommaire de la documentation : `docs/README.md`
 - Besoins et architecture : page Notion « Cahier des charges - Wherely » (volumineuse : chercher la section utile ; 6.8 tests, 7.4 API, 7.5 front, 7.6 dépôt)
 - Spécifications fonctionnelles : page Notion « Spécifications » ; décisions d'architecture (ADR) : base « ADR Wherely »
-- Cahier des charges, spécifications et ADR ne vivent que dans Notion : les lire par le serveur MCP Notion, et transmettre aux sous-agents les règles complètes, car ils ne lisent pas Notion. Notion inaccessible : le dire et s'arrêter, ne pas deviner
+- Cahier des charges, spécifications et ADR ne vivent que dans Notion : les lire par le serveur MCP Notion. Notion inaccessible : le dire et s'arrêter, ne pas deviner
 - Matrice des droits sur un voyage : `docs/droits-voyages.md`, copie de la section 6.8
 - Modèle de données : `docs/database/model.md`
