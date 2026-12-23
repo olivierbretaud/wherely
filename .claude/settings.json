@@ -90,7 +90,7 @@
         ]
       },
       {
-        "matcher": "Bash|Edit|Write",
+        "matcher": "Bash|Edit|Write|NotebookEdit|mcp__notion__.*",
         "hooks": [
           {
             "type": "command",

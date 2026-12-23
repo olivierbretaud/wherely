@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# PreToolUse (Bash, Edit, Write) : limite les sous-agents reviewer et test-writer.
+# PreToolUse (Bash, Edit, Write, NotebookEdit, outils Notion) : limite les sous-agents reviewer, test-writer et planner.
 # - reviewer : aucune écriture, commandes Git de lecture seulement
 # - test-writer : écrit seulement des fichiers de test, lance les tests, lit Git
+# - planner : ne touche jamais au dépôt ; lit Notion ; modifie une page seulement après confirmation de l'utilisateur
+# reviewer et test-writer n'ont pas accès à Notion.
 # La conversation principale et les autres agents ne sont pas concernés.
 # Code 2 : l'action est bloquée et le message d'erreur est transmis à l'agent.
 set -u
@@ -14,12 +16,38 @@ if ! agent=$(jq -r '.agent_type // empty' <<<"$input") || ! tool=$(jq -er '.tool
   echo "guard-agents : entrée illisible (jq est-il installé ?)." >&2
   exit 2
 fi
-case "$agent" in reviewer | test-writer) ;; *) exit 0 ;; esac
+case "$agent" in reviewer | test-writer | planner) ;; *) exit 0 ;; esac
 
 deny() {
   echo "$agent : $1" >&2
   exit 2
 }
+
+# --- planner ---
+# Liste fermée, même si sa liste d'outils est élargie un jour : le matcher du hook couvre Bash, Edit, Write,
+# NotebookEdit et tous les outils Notion. Ses autres outils (Read, Grep, Glob) ne passent pas par ici.
+if [[ "$agent" == planner ]]; then
+  case "$tool" in
+    mcp__notion__notion-search | mcp__notion__notion-fetch) exit 0 ;;
+    mcp__notion__notion-update-page) ;;
+    mcp__notion__*) deny "seuls notion-search, notion-fetch et notion-update-page sont permis ; le signaler dans le plan." ;;
+    *) deny "cet agent ne modifie jamais le dépôt (ni fichier, ni commande), même sur demande : le signaler dans le plan." ;;
+  esac
+  # Ajouter du contenu ou remplacer un passage, rien d'autre : ni propriété, icône, couverture ou modèle, ni page entière
+  command=$(jq -r '.tool_input.command // empty' <<<"$input")
+  case "$command" in
+    insert_content | update_content) ;;
+    *) deny "notion-update-page : seuls insert_content et update_content sont permis (pas « $command »)." ;;
+  esac
+  extra=$(jq -r '.tool_input | keys - ["page_id", "command", "content", "position", "content_updates", "allow_async", "workspace"] | join(", ")' <<<"$input") ||
+    deny "notion-update-page : paramètres illisibles."
+  [[ -z "$extra" ]] || deny "notion-update-page : paramètres refusés : $extra."
+  jq -n '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask",
+    permissionDecisionReason: "Le sous-agent planner veut modifier une page Notion : à accepter seulement si vous l'\''avez demandé."}}'
+  exit 0
+fi
+
+[[ "$tool" != mcp__* ]] || deny "Notion n'est pas accessible à cet agent : demander à la session principale."
 
 # --- Écriture ---
 if [[ "$tool" != Bash ]]; then
