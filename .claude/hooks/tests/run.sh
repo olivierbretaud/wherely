@@ -129,6 +129,55 @@ expect "test-writer : chemin avec .. refusé" 2 "$(guard_write test-writer "$rep
 expect "test-writer : configuration refusée" 2 "$(guard_write test-writer "$repo/apps/web/vite.config.ts")"
 expect "test-writer : hors du dépôt refusé" 2 "$(guard_write test-writer "$tmp/a.test.ts")"
 
+guard_tool() { # agent (vide : conversation principale), outil, entrée de l'outil en JSON ; affiche le code, puis la décision
+  local out code
+  out=$(jq -n --arg a "$1" --arg t "$2" --argjson i "$3" \
+    '{tool_name: $t, tool_input: $i} + (if $a == "" then {} else {agent_type: $a} end)' | "$hooks/guard-agents.sh" 2>/dev/null)
+  code=$?
+  echo "$code$(jq -r '.hookSpecificOutput.permissionDecision // empty' <<<"$out" 2>/dev/null | sed 's/^/ /')"
+}
+update() { # agent, champs ajoutés à page_id. JSON construit hors de "$(…)" : bash 3.2 y découpe mal accolades et guillemets
+  local i="{\"page_id\": \"p\"${2:+, $2}}"
+  guard_tool "$1" mcp__notion__notion-update-page "$i"
+}
+for t in notion-search notion-fetch; do
+  expect "planner : $t" 0 "$(guard_tool planner "mcp__notion__$t" '{"query": "x"}')"
+done
+expect "planner : insert_content demande confirmation" "0 ask" \
+  "$(update planner '"command": "insert_content", "content": "x", "position": {"type": "end"}')"
+expect "planner : update_content demande confirmation" "0 ask" \
+  "$(update planner '"command": "update_content", "content_updates": [{"old_str": "a", "new_str": "b"}]')"
+expect "planner : paramètres facultatifs permis" "0 ask" \
+  "$(update planner '"command": "insert_content", "content": "x", "allow_async": true, "workspace": "w"')"
+expect "planner refusé : paramètre inconnu" 2 "$(update planner '"command": "insert_content", "content": "x", "inconnu": 1')"
+for c in replace_content update_properties apply_template update_verification; do
+  expect "planner refusé : update-page $c" 2 "$(update planner "\"command\": \"$c\"")"
+done
+expect "planner refusé : update-page sans commande" 2 "$(update planner)"
+for p in '"allow_deleting_content": true' '"allow_deleting_content": false' '"icon": "x"' '"cover": "none"' \
+  '"is_skill": true' '"properties": {"Statut": "Terminé"}'; do
+  expect "planner refusé : insert_content avec $p" 2 "$(update planner "\"command\": \"insert_content\", \"content\": \"x\", $p")"
+done
+for t in notion-create-pages notion-move-pages notion-update-data-source notion-create-comment notion-duplicate-page \
+  notion-create-database notion-get-comments; do
+  expect "planner refusé : $t" 2 "$(guard_tool planner "mcp__notion__$t" '{}')"
+done
+for c in 'git status' 'git status --short' 'touch x'; do
+  expect "planner refusé : $c" 2 "$(guard_bash planner "$c")"
+done
+expect "planner refusé : Edit" 2 "$(guard_tool planner Edit '{"file_path": "README.md", "old_string": "a", "new_string": "b"}')"
+expect "planner refusé : Write" 2 "$(guard_write planner "$repo/plan.md")"
+expect "planner refusé : NotebookEdit" 2 "$(guard_tool planner NotebookEdit '{"notebook_path": "a.ipynb", "new_source": "x"}')"
+expect "planner refusé : écriture d'un test" 2 "$(guard_write planner "$repo/apps/web/src/a.test.ts")"
+for a in reviewer test-writer; do
+  expect "$a refusé : Notion" 2 "$(guard_tool "$a" mcp__notion__notion-fetch '{"id": "x"}')"
+  expect "$a refusé : NotebookEdit" 2 "$(guard_tool "$a" NotebookEdit '{"notebook_path": "a.ipynb", "new_source": "x"}')"
+done
+expect "conversation principale : statut d'un ticket sans confirmation" 0 \
+  "$(update '' '"command": "update_properties", "properties": {"Statut": "En cours"}')"
+expect "conversation principale : replace_content non bloqué par ce hook" 0 "$(update '' '"command": "replace_content", "new_str": "x"')"
+expect "autre agent : Notion libre" 0 "$(guard_tool Explore mcp__notion__notion-create-pages '{}')"
+
 echo "# format"
 format() { # outils appelés, puis code de sortie
   : >"$tmp/calls"
