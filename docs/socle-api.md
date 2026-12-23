@@ -1,6 +1,6 @@
 # Socle de l'API
 
-Ce document explique comment fonctionne le socle de l'API (`apps/api`) et renvoie vers le code. Il s'adresse à un développeur qui arrive sur le projet. Les conventions à respecter sont dans [`.claude/rules/api.md`](../.claude/rules/api.md), et les choix d'architecture dans le [cahier des charges](spec.md) (7.4).
+Ce document explique comment fonctionne le socle de l'API (`apps/api`) et renvoie vers le code. Il s'adresse à un développeur qui arrive sur le projet. Les conventions à respecter sont dans [`.claude/rules/api.md`](../.claude/rules/api.md), et les choix d'architecture dans le [cahier des charges](https://app.notion.com/p/41db1edbc9ba804f8f7be5d2f9aa96f0) (7.4).
 
 État au sprint 1 : l'API n'expose que `/actuator/health`. Il n'y a encore ni module métier, ni connexion (JWT), ni entité JPA. Ce qui est décrit ci-dessous est ce que les prochains endpoints utiliseront.
 
@@ -95,7 +95,7 @@ Le schéma est géré par Liquibase seul ; Hibernate ne fait que le valider (`va
 3. Pour changer une table existante, écrire un nouveau changeset : Liquibase garde la trace de ceux déjà appliqués, et le hook `protect-files.sh` empêche l'agent de modifier un changeset commité
 4. Tester : [`DatabaseMigrationTests.java`](../apps/api/src/test/java/app/wherely/DatabaseMigrationTests.java) montre comment lire la base après les migrations. Les tests utilisent un vrai PostgreSQL (Testcontainers) : Docker doit être démarré
 5. Régénérer la documentation du schéma depuis la racine du dépôt, avec Docker démarré : `infra/scripts/db-docs.sh`, puis versionner [`docs/database/schema/`](database/schema/README.md). La CI échoue si elle n'est pas à jour
-6. Mettre à jour le modèle de conception, [`docs/database/model.md`](database/model.md), et le cahier des charges (7.4) si le modèle change
+6. Mettre à jour le modèle de conception, [`docs/database/model.md`](database/model.md), et le cahier des charges dans Notion (7.4) si le modèle change
 
 Une liste de valeurs (rôle, statut, type) devient une table de référence `ref_*`, dont les codes sont en majuscules (ADR-23, voir [`model.md`](database/model.md)).
 

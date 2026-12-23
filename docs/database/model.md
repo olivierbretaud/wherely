@@ -1,6 +1,6 @@
 # Modèle de données (conception)
 
-> Modèle de conception, recopié du cahier des charges (section 7.4, `docs/spec.md`) et tenu à jour à chaque décision de modélisation (ADR-16). Le schéma réel, créé par les changesets Liquibase et documenté par tbls dans [`schema/`](schema/README.md), fait foi en cas d'écart.
+> Modèle de conception, recopié du cahier des charges (section 7.4, dans [Notion](https://app.notion.com/p/41db1edbc9ba804f8f7be5d2f9aa96f0)) et tenu à jour à chaque décision de modélisation (ADR-16). Le schéma réel, créé par les changesets Liquibase et documenté par tbls dans [`schema/`](schema/README.md), fait foi en cas d'écart.
 
 ## Modèle de données
 

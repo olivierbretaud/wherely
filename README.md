@@ -13,7 +13,7 @@ apps/
   api/            backend Java / Spring Boot (Gradle), contrat openapi.json
   web/            front React + Vite (PWA), client TypeScript généré depuis le contrat
 infra/            Docker Compose de développement, scripts d'exploitation ; Caddy et Ansible prévus au sprint 2
-docs/             cahier des charges, spécifications, modèle de données
+docs/             documentation technique (sommaire : docs/README.md) ; cahier des charges, spécifications et ADR dans Notion
 .github/workflows CI : une vérification par application, les dépendances et le titre de PR
 ```
 
@@ -145,7 +145,7 @@ Le serveur `postgres` prend le même port que l'API : `POSTGRES_PORT` du termina
 3. Dans Claude Code, `/mcp`, puis `notion` et « Authenticate », en se connectant avec le compte de l'agent.
 4. Vérifier que l'agent répond avec ce compte, et qu'une page non partagée lui est introuvable.
 
-Procédure détaillée et raisons de ces choix : [cahier des charges](docs/spec.md), section 7.6, « Accès de l'agent à Notion ».
+Procédure détaillée et raisons de ces choix : [cahier des charges](https://app.notion.com/p/41db1edbc9ba804f8f7be5d2f9aa96f0), section 7.6, « Accès de l'agent à Notion ».
 
 Aucun jeton : la connexion se fait par OAuth et reste sur le poste. Le connecteur Notion de claude.ai est interdit dans ce projet (`.claude/settings.json`), car il utilise le compte personnel de la personne connectée, avec tous ses droits.
 

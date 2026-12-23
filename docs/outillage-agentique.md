@@ -18,7 +18,7 @@ Réglages personnels, ignorés par Git : `.claude/settings.local.json`.
 ## Parcours d'un ticket
 
 1. **Lecture dans Notion** : l'agent lit le ticket dans la base « Tâches Wherely » avant de le proposer ou de le commencer. Un ticket peut avoir été abandonné, reporté ou déjà fait.
-2. **Plan** : par pratique de l'équipe, l'agent propose un plan, validé par un humain avant toute modification ; aucun outil du dépôt ne l'impose. Une fonctionnalité complexe demande en plus une spec validée dans [`specs/`](specs/README.md).
+2. **Plan** : par pratique de l'équipe, l'agent propose un plan, validé par un humain avant toute modification ; aucun outil du dépôt ne l'impose. Une fonctionnalité complexe demande en plus une spec validée dans la page Notion [Spécifications](https://app.notion.com/p/41eb1edbc9ba81fbb892f6390fa9251b).
 3. **Tests d'abord** : pour une règle métier, un droit ou un endpoint, le sous-agent `test-writer` écrit les tests à partir des critères d'acceptation. Ils échouent tant que le code n'existe pas.
 4. **Code** : l'agent implémente sur une branche `<type>/WHR-xx-description` ([CONTRIBUTING.md](../CONTRIBUTING.md)). Après chaque modification de fichier, `format.sh` le formate ; en fin de tâche, `run-tests.sh` lance les tests.
 5. **Relecture** : le sous-agent `reviewer` relit la branche et classe les problèmes ; l'agent corrige les points bloquants ou explique pourquoi ils ne s'appliquent pas.
@@ -72,8 +72,8 @@ Un sous-agent ne voit pas la conversation : l'agent principal doit lui transmett
 
 | Sous-agent | Quand l'appeler | Quoi lui transmettre | Limites |
 | --- | --- | --- | --- |
-| [`test-writer`](../.claude/agents/test-writer.md) | Avant l'implémentation d'une règle métier, d'un droit ou d'un endpoint | Les critères d'acceptation complets, et la spec s'il y en a une | N'écrit que dans `apps/api/src/test/` et les `*.test.ts(x)` du front ; lance les tests et des commandes Git de lecture |
-| [`reviewer`](../.claude/agents/reviewer.md) | Après l'implémentation, avant d'ouvrir la PR | Le ticket et ce qui a été fait ; il lit lui-même le diff avec `main` | Ne modifie aucun fichier ; commandes Git de lecture seulement ; ne lance pas les tests |
+| [`test-writer`](../.claude/agents/test-writer.md) | Avant l'implémentation d'une règle métier, d'un droit ou d'un endpoint | Les critères d'acceptation complets, et le texte des règles de la spec (Notion) s'il y en a une | N'écrit que dans `apps/api/src/test/` et les `*.test.ts(x)` du front ; lance les tests et des commandes Git de lecture |
+| [`reviewer`](../.claude/agents/reviewer.md) | Après l'implémentation, avant d'ouvrir la PR | Le ticket, le texte des règles de la spec (Notion) s'il y en a une, et ce qui a été fait ; il lit lui-même le diff avec `main` | Ne modifie aucun fichier ; commandes Git de lecture seulement ; ne lance pas les tests |
 
 Les tests du `test-writer` échouent tant que le code n'existe pas : si `run-tests.sh` les signale avant l'implémentation, c'est attendu. Le `reviewer` répond par un verdict, puis par trois listes : bloquant, à corriger, suggestion.
 
