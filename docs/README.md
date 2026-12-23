@@ -27,11 +27,7 @@ Point d'entrée de la documentation du projet. Pour installer et démarrer les a
 ## CI et contributions
 
 - [Contribuer](../CONTRIBUTING.md) : branches, commits, pull requests, protection de `main`
-- Workflows de [`.github/workflows/`](../.github/workflows/), sur chaque PR vers `main` :
-  - `api.yml` : build, tests, formatage, documentation du schéma et contrat OpenAPI à jour, analyse SonarCloud ; seulement si l'API, le Compose de développement ou la documentation du schéma change
-  - `web.yml` : client de l'API à jour, lint, tests avec couverture, build, analyse SonarCloud ; seulement si le front ou le contrat change
-  - `dependencies.yml` : failles connues dans les dépendances (Trivy), sur une PR qui change des dépendances et chaque semaine
-  - `pr-title.yml` : titre de PR conforme à la convention de commits (commitlint)
+- [Intégration continue](ci.md) : les quatre workflows, leurs déclencheurs, SonarCloud, et quoi faire quand une vérification échoue
 - Dans le [README](../README.md) : régénérer le [contrat OpenAPI](../README.md#contrat-openapi) et la [documentation du schéma](../README.md#documentation-du-schéma), contrôler les [dépendances](../README.md#dépendances)
 
 ## Outillage agentique

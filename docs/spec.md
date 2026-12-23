@@ -619,7 +619,7 @@ Front PWA en React + Vite, backend Java / Spring Boot, base PostgreSQL, médias 
 | Nom de domaine & DNS | `wherely.app` enregistré chez OVHcloud, zone DNS OVHcloud | Même fournisseur que le VPS, données dans l'UE, HTTPS imposé par l'extension .app (voir 7.3) |
 | Sauvegardes | pg\_dump quotidien + rclone vers un stockage externe | Rétention 7 jours / 4 semaines / 3 mois, copie hors du VPS |
 | Supervision | Spring Boot Actuator + Uptime Kuma + Sentry en région de données UE (ou GlitchTip) | Disponibilité, alertes et suivi des erreurs front et API |
-| CI/CD | GitHub Actions (monorepo, workflows déclenchés par chemins) + GitHub Container Registry | Tests Gradle (dont Testcontainers) + SonarCloud → build des images Docker (Dockerfile multi-stage) → déploiement SSH sur le VPS, migrations Liquibase au démarrage |
+| CI/CD | GitHub Actions (monorepo, un workflow par application, dont les vérifications ne tournent que si l'application change) + GitHub Container Registry | Tests Gradle (dont Testcontainers) + SonarCloud → build des images Docker (Dockerfile multi-stage) → déploiement SSH sur le VPS, migrations Liquibase au démarrage |
 
 ## 7.2 Intégrations tierces
 
@@ -1286,19 +1286,19 @@ Les entrées marquées « prévu » n'existent pas encore dans le dépôt.
 | Build backend | Gradle (wrapper dans `apps/api`) | Outil natif de l'écosystème Java |
 | Build front | pnpm dans `apps/web` (`package.json` et `pnpm-lock.yaml` propres à l'application) | Le front est la seule application JavaScript : un workspace à la racine n'apporterait rien |
 | Commandes | Celles de chaque outil : `./gradlew` dans `apps/api`, `pnpm` dans `apps/web`, `docker compose -f infra/docker-compose.dev.yml up` pour les services ; scripts d'exploitation dans `infra/scripts/` | Aucun outil commun à installer ; le `CLAUDE.md` racine liste les commandes essentielles, `.claude/rules/` les détaille par application |
-| Orchestration | Aucun outil dédié | Deux applications indépendantes, CI déclenchée par chemins |
+| Orchestration | Aucun outil dédié | Deux applications indépendantes, chacune vérifiée par la CI seulement quand elle change |
 | Contrat d'API | springdoc exporte `apps/api/openapi.json` (`./gradlew generateOpenApiDocs`), `openapi-typescript` génère `apps/web/src/api/generated/` (`pnpm gen:api`) | Le contrat appartient à l'API, le front le lit ; la CI échoue si la spécification ou le client généré ne sont pas à jour : pas de dérive entre front et back |
 
 ### Évolutions prévues
 
 - **Application native** (`apps/mobile`, Expo / React Native) : génère son propre client depuis `apps/api/openapi.json` ; le partage de code avec la PWA (client, logique métier) sera réévalué dans un nouvel ADR à ce moment-là ; les composants d'interface ne sont pas partagés avec la PWA (rendus web et natif différents), seuls les types, la logique métier et les appels API le sont
 - **Site vitrine** (`apps/site`, générateur de site statique) : servi par Caddy sur le domaine principal `wherely.app`, qui redirige vers `app.wherely.app` en attendant ; aucun changement d'adresse pour l'application
-- Chaque nouvelle application est autonome : ses dépendances, son `Dockerfile` et son workflow CI déclenché par chemins ; ses conventions pour l'agent vont dans `.claude/rules/`
+- Chaque nouvelle application est autonome : ses dépendances, son `Dockerfile` et son workflow CI, avec un job `changes` ; ses conventions pour l'agent vont dans `.claude/rules/`
 
 ### Règles du dépôt
 
 - Une branche et une pull request par tâche, avec des critères d'acceptation explicites
-- CI déclenchée par chemins (`paths`) : une modification du front ne relance pas les tests backend, et inversement
+- CI par application : chaque workflow se lance sur toutes les PR, et un premier job (`changes`) décide si l'application doit être vérifiée. Une modification du front ne relance donc pas les tests backend, et inversement. Pas de filtre `paths` : les vérifications `api` et `web` sont obligatoires, et GitHub attendrait sans fin un workflow non déclenché ([docs/ci.md](ci.md))
 - Un `CLAUDE.md` racine pour les règles communes ; un fichier par application dans `.claude/rules/` pour les conventions spécifiques, limité à son dossier par `paths`
 - Aucun fichier `.env` à la racine : chaque application porte ses variables et leur modèle versionné (`apps/api/.env.example`, `apps/web/.env` sans secret, `infra/.env.example`). Exception : le port local de PostgreSQL, dans `infra/.env`, lu par Docker Compose et par l'API
 - Fichiers propres à chaque poste (`.claude/settings.local.json`, `.env` de l'API et d'`infra`, `.env.local` du front) exclus du dépôt via `.gitignore`
