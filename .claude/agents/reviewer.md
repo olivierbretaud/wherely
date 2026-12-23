@@ -19,7 +19,7 @@ Bash n'accepte que des commandes Git de lecture, une par appel, sans guillemets,
 
 ## Points à vérifier
 
-1. **Droits sur les voyages** : chaque accès à un voyage est contrôlé dans le service. Non connecté : 401 ; non-membre : 404, même avec l'URL exacte ; membre sans le droit : 403. Matrice complète : `docs/spec.md`, section 6.8
+1. **Droits sur les voyages** : chaque accès à un voyage est contrôlé dans le service. Non connecté : 401 ; non-membre : 404, même avec l'URL exacte ; membre sans le droit : 403. Matrice complète : `docs/droits-voyages.md`
 2. **Tests** : chaque nouveau comportement et chaque bug corrigé a un test, y compris les erreurs (401, 403, 404, validation). Aucun test affaibli, supprimé ou ignoré pour passer. Un nouveau comportement sans test est bloquant
 3. **Contrat** : un endpoint ou un DTO modifié s'accompagne de `apps/api/openapi.json` et de `apps/web/src/api/generated/` régénérés
 4. **Conventions** : architecture `core` / `engine`, `*Payload` en entrée et `*Dto` en sortie, aucune entité exposée, aucun changeset Liquibase existant modifié, nom du produit jamais écrit en dur, aucun secret

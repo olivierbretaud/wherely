@@ -9,7 +9,7 @@ Monorepo d'applications indépendantes : chacune s'installe, se teste et se cons
 - `apps/api` : API REST, Java 25 et Spring Boot 4 (Gradle). Conventions : `.claude/rules/api.md`
 - `apps/web` : front React 19, TypeScript et Vite (pnpm). Conventions : `.claude/rules/web.md`
 - `infra` : Docker Compose de développement ; production à venir
-- `docs` : cahier des charges, spécifications, modèle de données
+- `docs` : documentation technique (API, CI, outillage agentique, modèle de données, matrice des droits). Le cahier des charges, les spécifications et les ADR ne sont que dans Notion
 - `.claude` : outillage de l'agent. `rules/` contient les conventions de chaque application, chargées quand on travaille dans son dossier. Aucun fichier destiné à l'agent dans `apps/`
 
 Seul lien prévu entre les deux applications : le contrat OpenAPI `apps/api/openapi.json`, généré par l'API et lu par le front. Après une modification d'endpoint : `./gradlew generateOpenApiDocs` dans `apps/api`, puis `pnpm gen:api` dans `apps/web`. Ne jamais modifier à la main `openapi.json` ni `apps/web/src/api/generated/`.
@@ -42,7 +42,7 @@ Ports, prérequis et ports déjà pris : `README.md`.
 - Le contrat OpenAPI fait foi : une modification de l'API met à jour le contrat et le client du front dans la même PR
 - Ne jamais lire ni modifier un fichier `.env`, sauf `apps/web/.env` et les `.env.example`, versionnés et sans secret. Ne jamais y écrire de secret
 - Nom, domaines et slogans du produit : toujours lus dans la configuration (`BRAND_*`, `VITE_BRAND_*`), jamais écrits en dur
-- Une fonctionnalité complexe (règles multiples, droits par rôle) ne se code pas sans spec validée dans `docs/specs/`
+- Une fonctionnalité complexe (règles multiples, droits par rôle) ne se code pas sans spec validée dans Notion (page « Spécifications »)
 
 ## Permissions de l'agent
 
@@ -83,6 +83,8 @@ Déclarés dans `.mcp.json`, lancés par `.claude/mcp/` sauf `notion` (installat
 ## Où lire la suite
 
 - Sommaire de la documentation : `docs/README.md`
-- Besoins et architecture : `docs/spec.md` (volumineux : chercher la section utile ; 6.8 tests, 7.4 API, 7.5 front, 7.6 dépôt)
-- Décisions d'architecture (ADR) : uniquement dans Notion, base « ADR Wherely », par le serveur MCP Notion
+- Besoins et architecture : page Notion « Cahier des charges - Wherely » (volumineuse : chercher la section utile ; 6.8 tests, 7.4 API, 7.5 front, 7.6 dépôt)
+- Spécifications fonctionnelles : page Notion « Spécifications » ; décisions d'architecture (ADR) : base « ADR Wherely »
+- Cahier des charges, spécifications et ADR ne vivent que dans Notion : les lire par le serveur MCP Notion, et transmettre aux sous-agents les règles complètes, car ils ne lisent pas Notion. Notion inaccessible : le dire et s'arrêter, ne pas deviner
+- Matrice des droits sur un voyage : `docs/droits-voyages.md`, copie de la section 6.8
 - Modèle de données : `docs/database/model.md`

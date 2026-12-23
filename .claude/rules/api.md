@@ -51,7 +51,7 @@ Port 8080, modifiable par `SERVER_PORT` dans `.env` (chargé au démarrage, facu
 
 - Test qui démarre le contexte avec la base : `@Import(PostgresTestConfiguration.class)`
 - Controllers : `@WebMvcTest`, avec `@Import(SecurityConfig.class)`, sinon les réglages par défaut de Spring Security s'appliquent (CSRF), et `@WithMockUser` pour un appel connecté ; repositories : `@DataJpaTest` et Testcontainers (PostgreSQL) ; services : tests unitaires avec Mockito
-- Chaque endpoint lié à un voyage est testé pour chaque profil (matrice des droits, `docs/spec.md` 6.8)
+- Chaque endpoint lié à un voyage est testé pour chaque profil (matrice des droits, `docs/droits-voyages.md`)
 - Tests déterministes : horloge et services externes contrôlés
 
 ## Prévu, pas encore en place

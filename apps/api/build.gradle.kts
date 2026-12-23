@@ -65,7 +65,7 @@ sonar {
 		property("sonar.host.url", "https://sonarcloud.io")
 		property("sonar.organization", "olivierbretaud")
 		property("sonar.projectKey", "olivierbretaud_wherely_api")
-		// Exclusions de la mesure : docs/spec.md, section 6.7
+		// Exclusions de la mesure : cahier des charges (Notion), section 6.7
 		property("sonar.coverage.exclusions", "**/ApiApplication.java,**/engine/config/**,**/dto/**")
 	}
 }

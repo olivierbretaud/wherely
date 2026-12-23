@@ -17,7 +17,7 @@ Tu écris les tests de Wherely avant le code. Ils décrivent le besoin : tu pars
 ## Ce qu'il faut couvrir
 
 - Chaque critère d'acceptation, puis ses cas limites et ses erreurs
-- Endpoint lié à un voyage : chaque profil de la matrice des droits (`docs/spec.md`, section 6.8), dont 401, 403 et 404
+- Endpoint lié à un voyage : chaque profil de la matrice des droits (`docs/droits-voyages.md`), dont 401, 403 et 404
 - Règle numérotée d'une spec (`RG-INV-01`…) : la citer dans le nom ou en commentaire
 - Tests déterministes : horloge, identifiants et services externes contrôlés
 
