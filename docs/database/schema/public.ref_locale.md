@@ -9,7 +9,7 @@ Langues de l'interface
 | Name        | Type    | Default | Nullable | Children | Parents | Comment                                                                        |
 | ----------- | ------- | ------- | -------- | -------- | ------- | ------------------------------------------------------------------------------ |
 | code        | text    |         | false    |          |         | Code de la langue (ISO 639-1), stocké tel quel dans les tables qui l'utilisent |
-| sort_order  | integer |         | false    |          |         | Ordre d'affichage                                                              |
+| sort_order  | integer |         | false    |          |         | Ordre de tri modifié à la main |
 | is_active   | boolean | true    | false    |          |         | Faux pour une valeur retirée mais encore utilisée                              |
 | description | text    |         | false    |          |         | Documentation de la valeur, non affichée dans l'interface                      |
 
