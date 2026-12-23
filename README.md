@@ -12,12 +12,14 @@ Monorepo d'applications indépendantes (ADR-5) : chaque application s'installe, 
 apps/
   api/            backend Java / Spring Boot (Gradle), contrat openapi.json
   web/            front React + Vite (PWA), client TypeScript généré depuis le contrat
-infra/            Docker Compose, Caddy, Ansible, scripts d'exploitation
+infra/            Docker Compose de développement, scripts d'exploitation ; Caddy et Ansible prévus au sprint 2
 docs/             cahier des charges, spécifications, modèle de données
 .github/workflows CI : une vérification par application, les dépendances et le titre de PR
 ```
 
 Les décisions d'architecture (ADR) sont tenues dans Notion : [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c).
+
+Pour contribuer : [CONTRIBUTING.md](CONTRIBUTING.md) (branches, commits, pull requests). Pour comprendre le socle de l'API (trajet d'une requête, erreurs, sécurité, base de données) : [docs/socle-api.md](docs/socle-api.md).
 
 ## Prérequis
 

@@ -540,7 +540,7 @@ Procédure documentée dans `docs/legal/incident.md`, appliquée dès qu'une fui
 - Double authentification TOTP obligatoire pour accéder à `/api/admin/*`
 - Session d'administration expirée après 15 minutes d'inactivité
 - Mot de passe redemandé avant toute action irréversible (suppression d'un compte ou d'un contenu)
-- Routes réservées au rôle `admin`, couvertes par la matrice des droits
+- Routes réservées au rôle `ADMIN`, couvertes par la matrice des droits
 - Option : accès à l'administration limité à une adresse IP ou via un tunnel SSH
 
 **Transparence**
@@ -781,7 +781,7 @@ Réseau "internal" : api ⇄ postgres ⇄ backup   (internal: true, sans accès 
 
 - `users` : prénom, nom (obligatoires), nom d'utilisateur unique (URL du profil et des voyages), e-mail, e-mail vérifié (date), mot de passe (empreinte Argon2id), rôle (utilisateur, administrateur), statut, empreintes des jetons de vérification et de réinitialisation, nombre d'échecs de connexion, blocage jusqu'à, date du dernier changement de mot de passe, secret TOTP chiffré (administrateurs), date de confirmation de l'âge minimum, espace utilisé, préférences (langue, thème)
 - `travels` : titre, description, slug (unique par propriétaire, utilisé dans l'URL), auteur, photo de couverture
-- `medias` : membre ayant ajouté la photo, fournisseur de stockage (`cloudinary` ou `s3`), clé du fichier (l'URL de diffusion est calculée à la lecture, jamais stockée en dur), type (photo ou vidéo), durée pour les vidéos, empreinte du fichier (détection des doublons), fuseau horaire, taille, date de prise de vue, latitude / longitude, lieu (ville, région, pays), description
+- `medias` : membre ayant ajouté la photo, fournisseur de stockage (`CLOUDINARY` ou `S3`), clé du fichier (l'URL de diffusion est calculée à la lecture, jamais stockée en dur), type (photo ou vidéo), durée pour les vidéos, empreinte du fichier (détection des doublons), fuseau horaire, taille, date de prise de vue, latitude / longitude, lieu (ville, région, pays), description
 - `refresh_tokens` : utilisateur, empreinte du jeton, famille de rotation, expiration, date de révocation, appareil
 - `auth_events` : journal des événements d'authentification (type, utilisateur, date, adresse IP, résultat)
 - `travel_members` : voyage, utilisateur, rôle (propriétaire, contributeur, lecteur), date d'ajout
@@ -800,7 +800,7 @@ erDiagram
     ref_user_role ||--o{ users : "role"
 
     ref_user_role {
-        text code PK "user, admin (valeur stockée dans users.role)"
+        text code PK "USER, ADMIN (valeur stockée dans users.role)"
         int sort_order "ordre d'affichage"
         boolean is_active "retrait sans casser l'historique"
         text description "documentation, reprise par tbls"
@@ -813,37 +813,37 @@ erDiagram
 ```
 
 - **Structure commune** : `code` (clé primaire, valeur stockée telle quelle dans la table qui l'utilise), `sort_order`, `is_active`, `description`
-- **Le code sert de clé primaire** : `users.role` contient `'admin'`, avec une clé étrangère vers `ref_user_role.code` ; les données restent lisibles sans jointure et la base refuse toute valeur inconnue
+- **Le code sert de clé primaire** : `users.role` contient `'ADMIN'`, avec une clé étrangère vers `ref_user_role.code` ; les données restent lisibles sans jointure et la base refuse toute valeur inconnue
 - **Enum Java en miroir** (`UserRole.USER`, `UserRole.ADMIN`), mappé en `@Enumerated(EnumType.STRING)` ; un test d'intégration vérifie que chaque enum et sa table contiennent exactement les mêmes valeurs
-- **Libellés hors base** : traduits par le front dans `fr.json` / `en.json` (clé `ref.user_role.admin`), comme le reste de l'interface
+- **Libellés hors base** : traduits par le front dans `fr.json` / `en.json` (clé `ref.user_role.ADMIN`), comme le reste de l'interface
 - **Valeurs chargées par Liquibase**, un changeset par table ; ajouter ou retirer une valeur passe par un changeset et une PR ; une valeur retirée passe à `is_active = false` sans être supprimée si elle est encore utilisée
-- Nommage : préfixe `ref_`, noms et codes en anglais, minuscules séparées par des tirets bas
+- Nommage : préfixe `ref_` et noms de tables en minuscules ; codes en anglais, en majuscules séparées par des tirets bas, égaux aux noms des constantes de l'enum Java (`ADMIN`, `PENDING_VERIFICATION`), sans convertisseur (ADR-23). Exception provisoire : `ref_locale` contient `fr` et `en`, le format de ses codes sera tranché avec le premier ticket qui crée son enum
 
 | Table de référence | Valeurs initiales | Utilisée par |
 | --- | --- | --- |
-| `ref_user_role` | user, admin | `users.role` |
-| `ref_user_status` | active, disabled | `users.status` |
+| `ref_user_role` | USER, ADMIN | `users.role` |
+| `ref_user_status` | ACTIVE, DISABLED | `users.status` |
 | `ref_locale` | fr, en | `users.locale` |
-| `ref_theme` | dark, light | `users.theme` |
-| `ref_travel_role` | owner, contributor, reader | `travel_members.role`, `travel_invitations.role` (owner exclu par contrainte) |
-| `ref_invitation_status` | pending, accepted, expired, cancelled | `travel_invitations.status` |
-| `ref_media_type` | photo, video | `medias.type` |
-| `ref_storage_provider` | cloudinary, s3 | `medias.storage_provider` |
-| `ref_geocoding_source` | photon, geonames, manual | `medias.geocoding_source` |
-| `ref_report_reason` | inappropriate, copyright, privacy, spam, other | `reports.reason` |
-| `ref_report_status` | open, resolved, rejected | `reports.status` |
-| `ref_privacy_request_type` | access, export, rectification, erasure | `privacy_requests.type` |
-| `ref_privacy_request_status` | open, done, rejected | `privacy_requests.status` |
-| `ref_legal_document` | terms, privacy | `legal_acceptances.document` |
-| `ref_auth_event_type` | register, email\_verified, login, login\_failed, account\_locked, logout, token\_refreshed, token\_reuse\_detected, password\_reset\_requested, password\_reset, password\_changed, email\_changed | `auth_events.type` |
-| `ref_admin_action` | view\_report, hide\_content, delete\_content, warn\_user, reject\_report, disable\_account, enable\_account, delete\_account, view\_auth\_events, revoke\_sessions, handle\_privacy\_request | `admin_audit_log.action` |
+| `ref_theme` | DARK, LIGHT | `users.theme` |
+| `ref_travel_role` | OWNER, CONTRIBUTOR, READER | `travel_members.role`, `travel_invitations.role` (OWNER exclu par contrainte) |
+| `ref_invitation_status` | PENDING, ACCEPTED, EXPIRED, CANCELLED | `travel_invitations.status` |
+| `ref_media_type` | PHOTO, VIDEO | `medias.type` |
+| `ref_storage_provider` | CLOUDINARY, S3 | `medias.storage_provider` |
+| `ref_geocoding_source` | PHOTON, GEONAMES, MANUAL | `medias.geocoding_source` |
+| `ref_report_reason` | INAPPROPRIATE, COPYRIGHT, PRIVACY, SPAM, OTHER | `reports.reason` |
+| `ref_report_status` | OPEN, RESOLVED, REJECTED | `reports.status` |
+| `ref_privacy_request_type` | ACCESS, EXPORT, RECTIFICATION, ERASURE | `privacy_requests.type` |
+| `ref_privacy_request_status` | OPEN, DONE, REJECTED | `privacy_requests.status` |
+| `ref_legal_document` | TERMS, PRIVACY | `legal_acceptances.document` |
+| `ref_auth_event_type` | REGISTER, EMAIL\_VERIFIED, LOGIN, LOGIN\_FAILED, ACCOUNT\_LOCKED, LOGOUT, TOKEN\_REFRESHED, TOKEN\_REUSE\_DETECTED, PASSWORD\_RESET\_REQUESTED, PASSWORD\_RESET, PASSWORD\_CHANGED, EMAIL\_CHANGED | `auth_events.type` |
+| `ref_admin_action` | VIEW\_REPORT, HIDE\_CONTENT, DELETE\_CONTENT, WARN\_USER, REJECT\_REPORT, DISABLE\_ACCOUNT, ENABLE\_ACCOUNT, DELETE\_ACCOUNT, VIEW\_AUTH\_EVENTS, REVOKE\_SESSIONS, HANDLE\_PRIVACY\_REQUEST | `admin_audit_log.action` |
 
 - Les futurs référentiels suivent la même règle, par exemple `ref_tag` pour les tags et activités (Should have), qui pourra porter des attributs supplémentaires (icône)
 - Dans le diagramme ci-dessous, les tables de référence et leurs relations sont dessinées avec leur seule colonne `code` et ses valeurs initiales ; les colonnes communes (`sort_order`, `is_active`, `description`) sont omises pour la lisibilité
 
 ### Diagramme du modèle de données
 
-> 🗂️ Diagramme de conception, écrit en Mermaid et tenu à jour à chaque décision (copie dans `docs/database/model.md`). Le schéma réel, généré automatiquement par tbls à partir des changesets Liquibase, fait foi en cas d'écart.
+> 🗂️ Diagramme de conception, écrit en Mermaid et tenu à jour à chaque décision (copie dans `docs/database/model.md`). Le schéma réel, créé par les changesets Liquibase, fait foi en cas d'écart ; sa documentation générée par tbls est prévue.
 
 ```mermaid
 erDiagram
@@ -950,7 +950,7 @@ erDiagram
         uuid travel_id FK
         uuid invited_by FK
         text email
-        text role FK "ref_travel_role (sauf owner)"
+        text role FK "ref_travel_role (sauf OWNER)"
         text token_hash UK
         timestamptz expires_at "7 jours"
         text status FK "ref_invitation_status"
@@ -1018,11 +1018,11 @@ erDiagram
     }
 
     ref_user_role {
-        text code PK "user, admin"
+        text code PK "USER, ADMIN"
     }
 
     ref_user_status {
-        text code PK "active, disabled"
+        text code PK "ACTIVE, DISABLED"
     }
 
     ref_locale {
@@ -1030,65 +1030,65 @@ erDiagram
     }
 
     ref_theme {
-        text code PK "dark, light"
+        text code PK "DARK, LIGHT"
     }
 
     ref_travel_role {
-        text code PK "owner, contributor, reader"
+        text code PK "OWNER, CONTRIBUTOR, READER"
     }
 
     ref_invitation_status {
-        text code PK "pending, accepted, expired, cancelled"
+        text code PK "PENDING, ACCEPTED, EXPIRED, CANCELLED"
     }
 
     ref_media_type {
-        text code PK "photo, video"
+        text code PK "PHOTO, VIDEO"
     }
 
     ref_storage_provider {
-        text code PK "cloudinary, s3"
+        text code PK "CLOUDINARY, S3"
     }
 
     ref_geocoding_source {
-        text code PK "photon, geonames, manual"
+        text code PK "PHOTON, GEONAMES, MANUAL"
     }
 
     ref_report_reason {
-        text code PK "inappropriate, copyright, privacy, spam, other"
+        text code PK "INAPPROPRIATE, COPYRIGHT, PRIVACY, SPAM, OTHER"
     }
 
     ref_report_status {
-        text code PK "open, resolved, rejected"
+        text code PK "OPEN, RESOLVED, REJECTED"
     }
 
     ref_privacy_request_type {
-        text code PK "access, export, rectification, erasure"
+        text code PK "ACCESS, EXPORT, RECTIFICATION, ERASURE"
     }
 
     ref_privacy_request_status {
-        text code PK "open, done, rejected"
+        text code PK "OPEN, DONE, REJECTED"
     }
 
     ref_legal_document {
-        text code PK "terms, privacy"
+        text code PK "TERMS, PRIVACY"
     }
 
     ref_auth_event_type {
-        text code PK "register, login, login_failed, … (12 valeurs)"
+        text code PK "REGISTER, LOGIN, LOGIN_FAILED, … (12 valeurs)"
     }
 
     ref_admin_action {
-        text code PK "view_report, hide_content, … (11 valeurs)"
+        text code PK "VIEW_REPORT, HIDE_CONTENT, … (11 valeurs)"
     }
 ```
 
 ### Documentation du schéma
 
 - **Modèle de conception** : diagramme Mermaid ci-dessus, recopié dans `docs/database/model.md` ; mis à jour à la main (ou par l'agent) à chaque décision de modélisation ; affiché par GitHub, Notion et l'aperçu Markdown de l'IDE
-- **Schéma réel généré** : `infra/scripts/db-docs.sh` démarre un PostgreSQL temporaire (Docker), applique les changesets Liquibase et lance **tbls**, qui produit `docs/database/schema/` (une page Markdown par table, colonnes, index, contraintes, diagramme Mermaid)
-- **Contrôle en CI** : `tbls diff` fait échouer la PR si la documentation générée ne correspond plus au schéma
-- **Développement agentique** : skill `/new-changeset` (crée le changeset Liquibase, lance `infra/scripts/db-docs.sh`, met à jour `model.md` si le modèle change) ; serveur MCP PostgreSQL (DBHub) sur la base locale pour que l'agent consulte le schéma réel, avec le rôle `wherely_readonly`, qui ne peut modifier aucune table
-- Commentaires de tables et de colonnes définis dans les changesets Liquibase (`remarks`), repris automatiquement par tbls
+- **Schéma réel généré** (prévu, pas encore en place) : `infra/scripts/db-docs.sh` démarrera un PostgreSQL temporaire (Docker), appliquera les changesets Liquibase et lancera **tbls**, qui produira `docs/database/schema/` (une page Markdown par table, colonnes, index, contraintes, diagramme Mermaid)
+- **Contrôle en CI** (prévu) : `tbls diff` fera échouer la PR si la documentation générée ne correspond plus au schéma
+- **Développement agentique** : serveur MCP PostgreSQL (DBHub) sur la base locale pour que l'agent consulte le schéma réel, avec le rôle `wherely_readonly`, qui ne peut modifier aucune table ; skill `/new-changeset` prévu (créera le changeset Liquibase, lancera `infra/scripts/db-docs.sh`, mettra à jour `model.md` si le modèle change)
+- Commentaires de tables et de colonnes définis dans les changesets Liquibase (`remarks`), visibles dans PostgreSQL dès maintenant et repris par tbls quand il sera en place
 
 ### Structure du code
 
@@ -1106,7 +1106,7 @@ erDiagram
 - Aucune garantie de disponibilité côté Photon : en cas d'erreur ou de réponse au-delà de 2 secondes, l'API bascule automatiquement sur la base locale GeoNames ; l'envoi d'une photo n'est jamais bloqué et l'utilisateur peut toujours corriger le lieu manuellement
 - **Base locale GeoNames** : fichiers `cities500` (environ 185 000 lieux de plus de 500 habitants ou chefs-lieux administratifs, adapté aux zones de randonnée peu peuplées), `admin1CodesASCII` (noms des régions) et `countryInfo` (noms des pays) ; chargés au démarrage de l'API dans un index spatial en mémoire (quelques dizaines de Mo) ; recherche du lieu le plus proche dans un rayon de 50 km, sinon région et pays seuls
 - Mise à jour des fichiers GeoNames intégrée à l'image Docker (rafraîchissement trimestriel), aucun appel réseau à l'exécution
-- Limite connue du secours local : près d'une frontière, le lieu le plus proche peut appartenir au pays voisin ; le résultat est marqué comme approximatif (source `geonames`) pour être amélioré par Photon lors d'une nouvelle tentative
+- Limite connue du secours local : près d'une frontière, le lieu le plus proche peut appartenir au pays voisin ; le résultat est marqué comme approximatif (source `GEONAMES`) pour être amélioré par Photon lors d'une nouvelle tentative
 - Licence GeoNames Creative Commons Attribution 4.0 (usage commercial autorisé) : mention « GeoNames » dans les crédits de l'application
 - Appels isolés derrière une interface `ReverseGeocoder` (implémentation `PhotonReverseGeocoder`) pour pouvoir ajouter d'autres fournisseurs sans toucher au code métier
 - Mention « © OpenStreetMap contributors » là où les lieux sont affichés
@@ -1228,6 +1228,8 @@ apps/web/src/
 wherely/
 ├── CLAUDE.md                  ← règles communes, carte du dépôt, commandes de chaque application
 ├── README.md                  ← démarrage : Compose, API, web
+├── CONTRIBUTING.md            ← convention de commits, types et portées, pull requests
+├── .mcp.json                  ← serveurs MCP de l'agent (Playwright, SonarQube, PostgreSQL, Notion)
 ├── apps/
 │   ├── api/                   ← backend Spring Boot autonome (Gradle wrapper, core / engine)
 │   │   ├── openapi.json       ← contrat généré par ./gradlew generateOpenApiDocs, versionné
@@ -1243,30 +1245,37 @@ wherely/
 │   ├── mobile/                ← (évolution) application native Expo / React Native
 │   └── site/                  ← (évolution) site vitrine statique
 ├── infra/
-│   ├── docker-compose.yml     ← production : Caddy, API, PostgreSQL, sauvegardes
 │   ├── docker-compose.dev.yml ← développement local : PostgreSQL, Mailpit
-│   ├── Caddyfile
+│   ├── postgres/init/         ← scripts SQL joués à la création de la base locale (rôle wherely_readonly)
 │   ├── .env.example           ← modèle des secrets de production (copié en /opt/wherely/.env)
-│   ├── ansible/               ← playbook d'installation du VPS (rôles base, users, ssh, firewall, docker, app)
-│   ├── README.md              ← runbook d'exploitation
-│   └── scripts/               ← déploiement, retour arrière (rollback.sh), sauvegarde, documentation du schéma (db-docs.sh), failles des dépendances (check-dependencies.sh)
+│   ├── scripts/               ← check-dependencies.sh (failles des dépendances) ; prévus : déploiement, retour arrière (rollback.sh), sauvegarde, documentation du schéma (db-docs.sh)
+│   ├── docker-compose.yml     ← (prévu, sprint 2) production : Caddy, API, PostgreSQL, sauvegardes
+│   ├── Caddyfile              ← (prévu, sprint 2)
+│   ├── ansible/               ← dossier vide ; playbook prévu au sprint 2 : installation du VPS (rôles base, users, ssh, firewall, docker, app)
+│   └── README.md              ← (prévu, sprint 2) runbook d'exploitation
 ├── docs/
 │   ├── spec.md                ← cahier des charges (version Markdown)
-│   ├── database/              ← model.md (diagramme Mermaid) et schema/ (généré par tbls)
+│   ├── database/              ← model.md (diagramme Mermaid) ; schema/ (prévu, généré par tbls)
 │   └── specs/                 ← spécifications fonctionnelles validées (SPEC-xx-….md)
 ├── .claude/                   ← outillage agentique, jamais dans apps/
 │   ├── rules/                 ← conventions par application (api.md, web.md), chargées selon le dossier modifié
 │   ├── settings.json          ← permissions partagées de l'agent
-│   ├── skills/                ← procédures réutilisables (nouveau module, changeset…)
-│   └── agents/                ← sous-agents spécialisés (revue de code…)
-├── .github/workflows/
-│   ├── api.yml                ← build, tests et analyse si apps/api/** ou infra/docker-compose.dev.yml change ; sinon vérification ignorée
-│   ├── web.yml                ← idem si apps/web/** ou apps/api/openapi.json change
-│   ├── dependencies.yml       ← failles connues dans les dépendances (Trivy), sur PR et chaque semaine
-│   ├── pr-title.yml           ← titre de PR vérifié par commitlint (.github/commitlint/)
-│   └── deploy.yml
+│   ├── agents/                ← sous-agents spécialisés (reviewer, test-writer)
+│   ├── hooks/                 ← protection des fichiers, garde des sous-agents, formatage, tests de fin de tâche ; leurs tests dans hooks/tests/
+│   ├── mcp/                   ← lanceurs des serveurs MCP locaux déclarés dans .mcp.json
+│   └── skills/                ← (prévu) procédures réutilisables (nouveau module, changeset…)
+├── .github/
+│   ├── commitlint/            ← configuration et tests de commitlint
+│   └── workflows/
+│       ├── api.yml            ← build, tests et analyse si apps/api/** ou infra/docker-compose.dev.yml change ; sinon vérification ignorée
+│       ├── web.yml            ← idem si apps/web/** ou apps/api/openapi.json change
+│       ├── dependencies.yml   ← failles connues dans les dépendances (Trivy), sur PR et chaque semaine
+│       ├── pr-title.yml       ← titre de PR vérifié par commitlint
+│       └── deploy.yml         ← (prévu, sprint 2) déploiement sur le VPS
 └── .gitignore
 ```
+
+Les entrées marquées « prévu » n'existent pas encore dans le dépôt.
 
 ### Outillage
 
@@ -1291,7 +1300,7 @@ wherely/
 - Un `CLAUDE.md` racine pour les règles communes ; un fichier par application dans `.claude/rules/` pour les conventions spécifiques, limité à son dossier par `paths`
 - Aucun fichier `.env` à la racine : chaque application porte ses variables et leur modèle versionné (`apps/api/.env.example`, `apps/web/.env` sans secret, `infra/.env.example`). Exception : le port local de PostgreSQL, dans `infra/.env`, lu par Docker Compose et par l'API
 - Fichiers propres à chaque poste (`.claude/settings.local.json`, `.env` de l'API et d'`infra`, `.env.local` du front) exclus du dépôt via `.gitignore`
-- Chaque décision d'architecture importante est consignée dans un ADR : registre dans [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c) (25 ADR, dont trois au statut « Proposé »), seule source : les ADR ne sont pas recopiés dans le dépôt
+- Chaque décision d'architecture importante est consignée dans un ADR : registre dans [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c), seule source : les ADR ne sont pas recopiés dans le dépôt
 
 ### Accès de l'agent à Notion
 
@@ -1676,7 +1685,7 @@ Cloudinary facture en crédits : 1 crédit = 1 Go de stockage, ou 1 Go de bande 
 | E-mails classés en spam ou envoi bloqué (Gmail en beta privée, réputation du domaine) | Moyenne | Élevé | Gmail réservé à la beta privée ; Scaleway TEM avec SPF, DKIM et DMARC avant la beta publique ; sous-domaine d'envoi dédié ; suppression des adresses en échec ; surveillance des rapports DMARC |
 | Indisponibilité ou limitation de l'API publique Photon | Moyenne | Faible | Bascule automatique sur la base locale GeoNames dès la V1, envoi des photos jamais bloqué, saisie manuelle du lieu possible ; évolution documentée en 7.4 (cache, Geoapify ou LocationIQ) |
 | Perte du nom de domaine (oubli de renouvellement, détournement du compte) | Faible | Élevé | Renouvellement automatique, verrouillage contre le transfert, DNSSEC, double authentification sur le compte OVHcloud, alerte d'expiration |
-| Développeur unique indisponible (maladie, autre projet) | Moyenne | Élevé | Documentation à jour ([CLAUDE.md](http://CLAUDE.md), ADR, cahier des charges), déploiement et installation du serveur scriptés, backlog détaillé permettant une reprise rapide |
+| Développeur unique indisponible (maladie, autre projet) | Moyenne | Élevé | Documentation à jour (`CLAUDE.md`, ADR, cahier des charges), déploiement et installation du serveur scriptés, backlog détaillé permettant une reprise rapide |
 | Annulation du Data Privacy Framework par la Cour de justice de l'UE | Moyenne | Moyen | Aucune donnée GPS ni EXIF chez Cloudinary, SCC du DPA Cloudinary, migration des médias vers un stockage S3 européen prête, fond de carte européen configurable (voir 6.10) |
 | Documents légaux incomplets ou non conformes (LCEN, RGPD, DSA) | Moyenne | Élevé | Liste des documents et de leur contenu fixée en 6.10, relecture par un juriste avant la beta publique, acceptation versionnée des CGU |
 | Retard de livraison | Moyenne | Moyen | Scope MVP réduit au besoin, pas de scope creep |
