@@ -619,7 +619,7 @@ Front PWA en React + Vite, backend Java / Spring Boot, base PostgreSQL, médias 
 | Nom de domaine & DNS | `wherely.app` enregistré chez OVHcloud, zone DNS OVHcloud | Même fournisseur que le VPS, données dans l'UE, HTTPS imposé par l'extension .app (voir 7.3) |
 | Sauvegardes | pg\_dump quotidien + rclone vers un stockage externe | Rétention 7 jours / 4 semaines / 3 mois, copie hors du VPS |
 | Supervision | Spring Boot Actuator + Uptime Kuma + Sentry en région de données UE (ou GlitchTip) | Disponibilité, alertes et suivi des erreurs front et API |
-| CI/CD | GitHub Actions (monorepo, un workflow par application, lancé seulement si l'application change) + GitHub Container Registry | Tests Gradle (dont Testcontainers) + SonarCloud → build des images Docker (Dockerfile multi-stage) → déploiement SSH sur le VPS, migrations Liquibase au démarrage |
+| CI/CD | GitHub Actions (monorepo, un workflow par application, dont les vérifications ne tournent que si l'application change) + GitHub Container Registry | Tests Gradle (dont Testcontainers) + SonarCloud → build des images Docker (Dockerfile multi-stage) → déploiement SSH sur le VPS, migrations Liquibase au démarrage |
 
 ## 7.2 Intégrations tierces
 
@@ -1293,7 +1293,7 @@ Les entrées marquées « prévu » n'existent pas encore dans le dépôt.
 
 - **Application native** (`apps/mobile`, Expo / React Native) : génère son propre client depuis `apps/api/openapi.json` ; le partage de code avec la PWA (client, logique métier) sera réévalué dans un nouvel ADR à ce moment-là ; les composants d'interface ne sont pas partagés avec la PWA (rendus web et natif différents), seuls les types, la logique métier et les appels API le sont
 - **Site vitrine** (`apps/site`, générateur de site statique) : servi par Caddy sur le domaine principal `wherely.app`, qui redirige vers `app.wherely.app` en attendant ; aucun changement d'adresse pour l'application
-- Chaque nouvelle application est autonome : ses dépendances, son `Dockerfile` et son workflow CI, lancé seulement quand elle change ; ses conventions pour l'agent vont dans `.claude/rules/`
+- Chaque nouvelle application est autonome : ses dépendances, son `Dockerfile` et son workflow CI, avec un job `changes` ; ses conventions pour l'agent vont dans `.claude/rules/`
 
 ### Règles du dépôt
 

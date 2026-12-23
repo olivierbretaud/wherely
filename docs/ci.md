@@ -9,7 +9,7 @@ Ce document explique comment fonctionne la CI (GitHub Actions) et quoi faire qua
 | [`api.yml`](../.github/workflows/api.yml) | Chaque PR vers `main`, chaque push sur `main` | Build, tests, formatage, documentation du schéma, contrat OpenAPI, quality gate SonarCloud de l'API | Oui (`api`) |
 | [`web.yml`](../.github/workflows/web.yml) | Chaque PR vers `main`, chaque push sur `main` | Client de l'API, lint, tests avec couverture, build, quality gate SonarCloud du front | Oui (`web`) |
 | [`dependencies.yml`](../.github/workflows/dependencies.yml) | Chaque PR vers `main`, chaque lundi, lancement à la main | Failles connues dans les dépendances (Trivy, par `infra/scripts/check-dependencies.sh`) | Oui (`dependencies`) |
-| [`pr-title.yml`](../.github/workflows/pr-title.yml) | Ouverture d'une PR vers `main`, modification de son titre, nouveau commit | Titre de PR conforme à la convention de commits (commitlint, configuré dans `.github/commitlint/`) | Oui (`pr-title`) |
+| [`pr-title.yml`](../.github/workflows/pr-title.yml) | Ouverture, réouverture ou modification d'une PR vers `main` (titre compris), nouveau commit | Tests des règles de commitlint, puis titre de PR conforme à la convention de commits (configuration dans `.github/commitlint/`) | Oui (`pr-title`) |
 
 Les quatre vérifications obligatoires sont fixées par le ruleset `protect-main`, réglé dans GitHub par un humain. Ce ruleset exige aussi :
 
@@ -79,13 +79,14 @@ Les commandes se lancent depuis la racine du dépôt, sauf indication contraire.
 | `api`, étape « Build » sur `spotlessJavaCheck` | Java mal formaté : modification faite hors de l'agent, ou par une commande Bash, que le hook `format.sh` ne voit pas | `cd apps/api && ./gradlew spotlessApply` |
 | `api`, étape « Build » sur un test | Test en échec | `cd apps/api && ./gradlew test` (Docker démarré) ; rapport dans `apps/api/build/reports/tests/test/` |
 | `api`, « Documentation du schéma à jour » | Changeset ajouté sans régénérer la documentation, ou fichier de `docs/database/schema/` modifié à la main | `infra/scripts/db-docs.sh` (Docker démarré), puis versionner `docs/database/schema/` |
-| `api`, « Contrat OpenAPI à jour » | Endpoint ou DTO modifié sans régénérer le contrat | `docker compose -f infra/docker-compose.dev.yml up -d postgres`, puis `cd apps/api && ./gradlew generateOpenApiDocs`, puis `cd apps/web && pnpm gen:api` ; versionner les deux |
+| `api`, « Contrat OpenAPI à jour » | Endpoint ou DTO modifié sans régénérer le contrat | `docker compose -f infra/docker-compose.dev.yml up -d postgres`, puis `cd apps/api && ./gradlew generateOpenApiDocs`, puis `cd ../web && pnpm gen:api` ; versionner les deux |
 | `web`, « Client de l'API à jour » | Contrat régénéré, mais pas le client | `cd apps/web && pnpm gen:api`, puis versionner `src/api/generated/` |
 | `web`, install | `pnpm-lock.yaml` pas à jour | `cd apps/web && pnpm install`, puis versionner `pnpm-lock.yaml` |
 | `web`, lint, tests ou build | Erreur de lint, test en échec, erreur de type | `cd apps/web && pnpm lint`, `pnpm test:coverage`, `pnpm build` |
 | `api` ou `web`, « Analyse SonarCloud » | Quality gate rouge ; le plus souvent, la couverture du nouveau code sous 80 % | Ajouter les tests manquants. Couverture locale : `apps/api/build/reports/jacoco/test/html/index.html` après `./gradlew test`, `apps/web/coverage/lcov-report/index.html` après `pnpm test:coverage`. Le détail de l'échec est dans SonarCloud, lien dans le journal du job |
 | `dependencies` | Faille haute ou critique corrigée dans une version plus récente | `infra/scripts/check-dependencies.sh` (Docker démarré), puis monter la version de la dépendance ([README](../README.md#dépendances)) |
-| `pr-title` | Titre non conforme à la convention | Corriger le titre de la PR : la vérification se relance sans nouveau commit. Tester un titre : `cd .github/commitlint && printf '%s' 'docs(docs): mon titre [WHR-xx]' \| pnpm lint:title` |
+| `pr-title`, « Vérification du titre » | Titre non conforme à la convention | Corriger le titre de la PR : la vérification se relance sans nouveau commit. Tester un titre : `cd .github/commitlint && pnpm install`, puis `printf '%s' 'docs(docs): mon titre [WHR-xx]' \| pnpm lint:title` |
+| `pr-title`, « Tests des règles » | Configuration de commitlint modifiée qui casse `title.test.js` | `cd .github/commitlint && pnpm install && pnpm test` |
 | Fusion bloquée, CI verte | Branche en retard sur `main`, ou discussion non résolue | Mettre la branche à jour avec `main` (bouton « Update branch » ou rebase) ; résoudre les discussions |
 
 Une erreur 429 de Maven Central (trop de requêtes) ne vient pas du code : relancer le job.
