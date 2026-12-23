@@ -78,7 +78,7 @@ Un sous-agent ne voit pas la conversation : l'agent principal doit lui transmett
 
 Claude Code a déjà un mode plan et un sous-agent `Plan` intégré. `planner` y ajoute la lecture du ticket et de ses sources dans Notion, les règles du projet et une forme de plan fixe (étapes, tableau critère → test, effets, documentation à mettre à jour, choix à trancher).
 
-Les tests du `test-writer` échouent tant que le code n'existe pas : si `run-tests.sh` les signale avant l'implémentation, c'est attendu. Le `reviewer` répond par un verdict, puis par trois listes : bloquant, à corriger, suggestion.
+Les tests du `test-writer` échouent tant que le code n'existe pas : si `run-tests.sh` les signale avant l'implémentation, c'est attendu. Le `reviewer` répond par un verdict, puis par les écarts entre le ticket et la consigne s'il y en a, puis par trois listes : bloquant, à corriger, suggestion.
 
 ## Serveurs MCP
 

@@ -54,7 +54,7 @@ Ports, prérequis et ports déjà pris : `README.md`.
 
 ## Sous-agents
 
-Définis dans `.claude/agents/`. Ils ne voient pas la conversation : leur transmettre tout le contexte utile. `test-writer` et `reviewer` lisent le ticket et sa spec dans Notion, mais pas la conversation : leur donner le numéro du ticket, les décisions prises dans la conversation (elles priment sur le ticket) et le texte complet des critères et des règles de la spec. Ils signalent tout écart entre le ticket et cette consigne.
+Définis dans `.claude/agents/`. Ils ne voient pas la conversation : leur transmettre tout le contexte utile. `test-writer` et `reviewer` lisent le ticket et sa spec dans Notion : leur donner le numéro du ticket, les décisions prises dans la conversation (elles priment sur le ticket) et le texte complet des critères et des règles de la spec. Ils signalent tout écart entre le ticket et cette consigne.
 
 - `planner` : avant de commencer un ticket, sauf changement évident. Lui donner le numéro du ticket et les décisions déjà prises. Présenter son plan à l'utilisateur ; aucun fichier modifié avant son accord. Ne lui transmettre une demande d'écriture dans Notion que si l'utilisateur l'a formulée, en nommant la page (« ajoute le plan au ticket » : à la fin de la page du ticket, sous « Plan de développement »)
 - `test-writer` : avant l'implémentation d'une règle métier, d'un droit ou d'un endpoint. Lui donner le numéro du ticket, les décisions prises et les critères d'acceptation complets. Ses tests échouent tant que le code n'existe pas : si le hook de fin de tâche les signale avant l'implémentation, c'est attendu. Le dire à l'utilisateur, sans coder la fonctionnalité s'il ne l'a pas demandée ni modifier ces tests

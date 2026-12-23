@@ -179,6 +179,7 @@ for a in reviewer test-writer; do
     notion-create-database notion-get-comments; do
     expect "$a refusé : $t" 2 "$(guard_tool "$a" "mcp__notion__$t" '{}')"
   done
+  # Filet seulement : le matcher ne déclenche ce hook que pour mcp__notion__.* ; en vrai, la liste tools de l'agent bloque les autres serveurs
   expect "$a refusé : autre serveur MCP" 2 "$(guard_tool "$a" mcp__sonarqube__get_project_quality_gate_status '{}')"
   expect "$a refusé : NotebookEdit" 2 "$(guard_tool "$a" NotebookEdit '{"notebook_path": "a.ipynb", "new_source": "x"}')"
 done
