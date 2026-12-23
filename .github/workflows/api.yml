@@ -31,7 +31,8 @@ jobs:
       - id: diff
         run: |
           status=0
-          git diff --quiet HEAD^1 HEAD -- apps/api infra/docker-compose.dev.yml .github/workflows/api.yml || status=$?
+          git diff --quiet HEAD^1 HEAD -- apps/api infra/docker-compose.dev.yml .github/workflows/api.yml \
+            infra/scripts/db-docs.sh infra/tbls.yml docs/database/schema || status=$?
           case $status in
             0) echo "api=false" >>"$GITHUB_OUTPUT" ;;
             1) echo "api=true" >>"$GITHUB_OUTPUT" ;;
@@ -60,6 +61,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Build, tests et formatage (spotlessCheck)
         run: ./gradlew build
+      # Le script applique les changesets à une base temporaire ; git status signale aussi un fichier en trop
+      - name: Documentation du schéma à jour
+        run: |
+          ../../infra/scripts/db-docs.sh
+          if [ -n "$(git status --porcelain -- ../../docs/database/schema)" ]; then
+            git status --short -- ../../docs/database/schema
+            git diff -- ../../docs/database/schema
+            echo "::error::docs/database/schema n'est pas à jour : lancer infra/scripts/db-docs.sh depuis la racine du dépôt, puis versionner le résultat."
+            exit 1
+          fi
       # La génération du contrat démarre l'API, qui a besoin d'une base ; les tests ont la leur (Testcontainers)
       - name: Démarrer PostgreSQL
         run: docker compose -f ../../infra/docker-compose.dev.yml up -d --wait postgres
