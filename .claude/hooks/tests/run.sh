@@ -170,7 +170,17 @@ expect "planner refusé : Write" 2 "$(guard_write planner "$repo/plan.md")"
 expect "planner refusé : NotebookEdit" 2 "$(guard_tool planner NotebookEdit '{"notebook_path": "a.ipynb", "new_source": "x"}')"
 expect "planner refusé : écriture d'un test" 2 "$(guard_write planner "$repo/apps/web/src/a.test.ts")"
 for a in reviewer test-writer; do
-  expect "$a refusé : Notion" 2 "$(guard_tool "$a" mcp__notion__notion-fetch '{"id": "x"}')"
+  expect "$a : notion-search" 0 "$(guard_tool "$a" mcp__notion__notion-search '{"query": "WHR-1"}')"
+  expect "$a : notion-fetch" 0 "$(guard_tool "$a" mcp__notion__notion-fetch '{"id": "x"}')"
+  expect "$a refusé : update-page insert_content, sans confirmation" 2 \
+    "$(update "$a" '"command": "insert_content", "content": "x", "position": {"type": "end"}')"
+  expect "$a refusé : update-page update_properties" 2 "$(update "$a" '"command": "update_properties", "properties": {"Statut": "Terminé"}')"
+  for t in notion-create-pages notion-create-comment notion-move-pages notion-update-data-source notion-duplicate-page \
+    notion-create-database notion-get-comments; do
+    expect "$a refusé : $t" 2 "$(guard_tool "$a" "mcp__notion__$t" '{}')"
+  done
+  # Filet seulement : le matcher ne déclenche ce hook que pour mcp__notion__.* ; en vrai, la liste tools de l'agent bloque les autres serveurs
+  expect "$a refusé : autre serveur MCP" 2 "$(guard_tool "$a" mcp__sonarqube__get_project_quality_gate_status '{}')"
   expect "$a refusé : NotebookEdit" 2 "$(guard_tool "$a" NotebookEdit '{"notebook_path": "a.ipynb", "new_source": "x"}')"
 done
 expect "conversation principale : statut d'un ticket sans confirmation" 0 \
