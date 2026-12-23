@@ -1,0 +1,18 @@
+# Essai de CI (WHR-152) : changeset ajouté sans régénérer la documentation. Branche jamais fusionnée.
+databaseChangeLog:
+  - changeSet:
+      id: 002-essai-ci
+      author: wherely
+      changes:
+        - createTable:
+            tableName: essai_ci
+            remarks: Table d'essai, jamais fusionnée
+            columns:
+              - column:
+                  name: id
+                  type: int
+                  remarks: Identifiant
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_essai_ci
+                    nullable: false

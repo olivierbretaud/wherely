@@ -4,3 +4,6 @@ databaseChangeLog:
   - include:
       file: changes/001-create-ref-locale.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/002-essai-ci.yaml
+      relativeToChangelogFile: true
