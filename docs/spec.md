@@ -843,7 +843,7 @@ erDiagram
 
 ### Diagramme du modèle de données
 
-> 🗂️ Diagramme de conception, écrit en Mermaid et tenu à jour à chaque décision (copie dans `docs/database/model.md`). Le schéma réel, créé par les changesets Liquibase, fait foi en cas d'écart ; sa documentation générée par tbls est prévue.
+> 🗂️ Diagramme de conception, écrit en Mermaid et tenu à jour à chaque décision (copie dans `docs/database/model.md`). Le schéma réel, créé par les changesets Liquibase et documenté par tbls dans `docs/database/schema/`, fait foi en cas d'écart.
 
 ```mermaid
 erDiagram
@@ -1085,10 +1085,10 @@ erDiagram
 ### Documentation du schéma
 
 - **Modèle de conception** : diagramme Mermaid ci-dessus, recopié dans `docs/database/model.md` ; mis à jour à la main (ou par l'agent) à chaque décision de modélisation ; affiché par GitHub, Notion et l'aperçu Markdown de l'IDE
-- **Schéma réel généré** (prévu, pas encore en place) : `infra/scripts/db-docs.sh` démarrera un PostgreSQL temporaire (Docker), appliquera les changesets Liquibase et lancera **tbls**, qui produira `docs/database/schema/` (une page Markdown par table, colonnes, index, contraintes, diagramme Mermaid)
-- **Contrôle en CI** (prévu) : `tbls diff` fera échouer la PR si la documentation générée ne correspond plus au schéma
+- **Schéma réel généré** : `infra/scripts/db-docs.sh` démarre un PostgreSQL temporaire (Docker, sans port publié : la base de développement n'est pas touchée), applique les changesets Liquibase et lance **tbls**, qui produit `docs/database/schema/` (une page Markdown par table, colonnes, index, contraintes, diagramme Mermaid) ; configuration dans `infra/tbls.yml`
+- **Contrôle en CI** : le job `api` relance le script et échoue si `docs/database/schema/` change, comme pour le contrat OpenAPI : documentation non régénérée après un changeset, ou modifiée à la main
 - **Développement agentique** : serveur MCP PostgreSQL (DBHub) sur la base locale pour que l'agent consulte le schéma réel, avec le rôle `wherely_readonly`, qui ne peut modifier aucune table ; skill `/new-changeset` prévu (créera le changeset Liquibase, lancera `infra/scripts/db-docs.sh`, mettra à jour `model.md` si le modèle change)
-- Commentaires de tables et de colonnes définis dans les changesets Liquibase (`remarks`), visibles dans PostgreSQL dès maintenant et repris par tbls quand il sera en place
+- Commentaires de tables et de colonnes définis dans les changesets Liquibase (`remarks`), repris par tbls dans la colonne « Comment »
 
 ### Structure du code
 
@@ -1247,15 +1247,16 @@ wherely/
 ├── infra/
 │   ├── docker-compose.dev.yml ← développement local : PostgreSQL, Mailpit
 │   ├── postgres/init/         ← scripts SQL joués à la création de la base locale (rôle wherely_readonly)
+│   ├── tbls.yml               ← configuration de la documentation du schéma (db-docs.sh)
 │   ├── .env.example           ← modèle des secrets de production (copié en /opt/wherely/.env)
-│   ├── scripts/               ← check-dependencies.sh (failles des dépendances) ; prévus : déploiement, retour arrière (rollback.sh), sauvegarde, documentation du schéma (db-docs.sh)
+│   ├── scripts/               ← check-dependencies.sh (failles des dépendances), db-docs.sh (documentation du schéma) ; prévus : déploiement, retour arrière (rollback.sh), sauvegarde
 │   ├── docker-compose.yml     ← (prévu, sprint 2) production : Caddy, API, PostgreSQL, sauvegardes
 │   ├── Caddyfile              ← (prévu, sprint 2)
 │   ├── ansible/               ← dossier vide ; playbook prévu au sprint 2 : installation du VPS (rôles base, users, ssh, firewall, docker, app)
 │   └── README.md              ← (prévu, sprint 2) runbook d'exploitation
 ├── docs/
 │   ├── spec.md                ← cahier des charges (version Markdown)
-│   ├── database/              ← model.md (diagramme Mermaid) ; schema/ (prévu, généré par tbls)
+│   ├── database/              ← model.md (diagramme Mermaid) ; schema/ (généré par tbls, jamais modifié à la main)
 │   └── specs/                 ← spécifications fonctionnelles validées (SPEC-xx-….md)
 ├── .claude/                   ← outillage agentique, jamais dans apps/
 │   ├── rules/                 ← conventions par application (api.md, web.md), chargées selon le dossier modifié

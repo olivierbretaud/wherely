@@ -94,11 +94,12 @@ Le schéma est géré par Liquibase seul ; Hibernate ne fait que le valider (`va
 2. L'ajouter à la fin de [`db.changelog-master.yaml`](../apps/api/src/main/resources/db/changelog/db.changelog-master.yaml), qui fixe l'ordre d'application
 3. Pour changer une table existante, écrire un nouveau changeset : Liquibase garde la trace de ceux déjà appliqués, et le hook `protect-files.sh` empêche l'agent de modifier un changeset commité
 4. Tester : [`DatabaseMigrationTests.java`](../apps/api/src/test/java/app/wherely/DatabaseMigrationTests.java) montre comment lire la base après les migrations. Les tests utilisent un vrai PostgreSQL (Testcontainers) : Docker doit être démarré
-5. Mettre à jour le modèle de conception, [`docs/database/model.md`](database/model.md), et le cahier des charges (7.4) si le modèle change
+5. Régénérer la documentation du schéma depuis la racine du dépôt, avec Docker démarré : `infra/scripts/db-docs.sh`, puis versionner [`docs/database/schema/`](database/schema/README.md). La CI échoue si elle n'est pas à jour
+6. Mettre à jour le modèle de conception, [`docs/database/model.md`](database/model.md), et le cahier des charges (7.4) si le modèle change
 
 Une liste de valeurs (rôle, statut, type) devient une table de référence `ref_*`, dont les codes sont en majuscules (ADR-23, voir [`model.md`](database/model.md)).
 
-Pour consulter la base locale : `psql` sur le PostgreSQL de Docker Compose, ou, pour l'agent, le serveur MCP `postgres` en lecture seule (rôle `wherely_readonly`).
+Pour lire le schéma réel : [`docs/database/schema/`](database/schema/README.md), une page par table avec les commentaires des colonnes. Pour consulter la base locale : `psql` sur le PostgreSQL de Docker Compose, ou, pour l'agent, le serveur MCP `postgres` en lecture seule (rôle `wherely_readonly`).
 
 ## Modifier un endpoint
 
@@ -120,4 +121,3 @@ Le format d'erreur est ajouté à chaque opération par `OpenApiConfig` : un con
 - Connexion par JWT et refresh token en cookie (sprint 3) ; la protection CSRF, désactivée tant que l'API n'utilise aucun cookie, sera revue à ce moment-là
 - Modules métier, entités, repositories et pagination
 - Spring Mail
-- Documentation du schéma générée par tbls (`docs/database/schema/`)

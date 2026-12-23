@@ -1,6 +1,6 @@
 # Modèle de données (conception)
 
-> Modèle de conception, recopié du cahier des charges (section 7.4, `docs/spec.md`) et tenu à jour à chaque décision de modélisation (ADR-16). Le schéma réel, créé par les changesets Liquibase, fait foi en cas d'écart ; sa documentation générée par tbls dans `docs/database/schema/` est prévue (voir « Documentation du schéma »).
+> Modèle de conception, recopié du cahier des charges (section 7.4, `docs/spec.md`) et tenu à jour à chaque décision de modélisation (ADR-16). Le schéma réel, créé par les changesets Liquibase et documenté par tbls dans [`schema/`](schema/README.md), fait foi en cas d'écart.
 
 ## Modèle de données
 
@@ -68,7 +68,7 @@ erDiagram
 
 ## Diagramme du modèle de données
 
-> 🗂️ Diagramme de conception, écrit en Mermaid et tenu à jour à chaque décision (copie dans `docs/database/model.md`). Le schéma réel, créé par les changesets Liquibase, fait foi en cas d'écart ; sa documentation générée par tbls est prévue.
+> 🗂️ Diagramme de conception, écrit en Mermaid et tenu à jour à chaque décision (copie dans `docs/database/model.md`). Le schéma réel, créé par les changesets Liquibase et documenté par tbls dans `docs/database/schema/`, fait foi en cas d'écart.
 
 ```mermaid
 erDiagram
@@ -310,8 +310,8 @@ erDiagram
 ## Documentation du schéma
 
 - **Modèle de conception** : diagramme Mermaid ci-dessus, recopié dans `docs/database/model.md` ; mis à jour à la main (ou par l'agent) à chaque décision de modélisation ; affiché par GitHub, Notion et l'aperçu Markdown de l'IDE
-- **Schéma réel généré** (prévu, pas encore en place) : `infra/scripts/db-docs.sh` démarrera un PostgreSQL temporaire (Docker), appliquera les changesets Liquibase et lancera **tbls**, qui produira `docs/database/schema/` (une page Markdown par table, colonnes, index, contraintes, diagramme Mermaid)
-- **Contrôle en CI** (prévu) : `tbls diff` fera échouer la PR si la documentation générée ne correspond plus au schéma
+- **Schéma réel généré** : `infra/scripts/db-docs.sh` démarre un PostgreSQL temporaire (Docker, sans port publié : la base de développement n'est pas touchée), applique les changesets Liquibase et lance **tbls**, qui produit `docs/database/schema/` (une page Markdown par table, colonnes, index, contraintes, diagramme Mermaid) ; configuration dans `infra/tbls.yml`
+- **Contrôle en CI** : le job `api` relance le script et échoue si `docs/database/schema/` change, comme pour le contrat OpenAPI : documentation non régénérée après un changeset, ou modifiée à la main
 - **Développement agentique** : serveur MCP PostgreSQL en lecture seule (rôle `wherely_readonly`) sur la base locale pour que l'agent consulte le schéma réel ; skill `/new-changeset` prévu (créera le changeset Liquibase, lancera `infra/scripts/db-docs.sh`, mettra à jour `model.md` si le modèle change)
-- Commentaires de tables et de colonnes définis dans les changesets Liquibase (`remarks`), visibles dans PostgreSQL dès maintenant et repris par tbls quand il sera en place
+- Commentaires de tables et de colonnes définis dans les changesets Liquibase (`remarks`), repris par tbls dans la colonne « Comment »
 
