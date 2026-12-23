@@ -1,6 +1,6 @@
 # Droits sur un voyage
 
-Copie de la matrice des droits du [cahier des charges](https://app.notion.com/p/41db1edbc9ba804f8f7be5d2f9aa96f0) (section 6.8, « Matrice des droits »), qui fait foi et vit dans Notion. Elle est gardée dans le dépôt parce que les sous-agents `reviewer` et `test-writer` s'en servent et n'ont pas accès à Notion : toute modification se fait d'abord dans Notion, puis est recopiée ici à l'identique.
+Copie de la matrice des droits du [cahier des charges](https://app.notion.com/p/41db1edbc9ba804f8f7be5d2f9aa96f0) (section 6.8, « Matrice des droits »), qui fait foi et vit dans Notion. Elle est gardée dans le dépôt, où les sous-agents `reviewer` et `test-writer` la lisent, en attendant de décider de sa suppression (ticket à part) maintenant qu'ils lisent Notion : toute modification se fait d'abord dans Notion, puis est recopiée ici à l'identique.
 
 Chaque endpoint qui touche un voyage est testé pour chaque profil, avec le code de réponse attendu :
 

@@ -3,7 +3,7 @@
 # - reviewer : aucune écriture, commandes Git de lecture seulement
 # - test-writer : écrit seulement des fichiers de test, lance les tests, lit Git
 # - planner : ne touche jamais au dépôt ; lit Notion ; modifie une page seulement après confirmation de l'utilisateur
-# reviewer et test-writer n'ont pas accès à Notion.
+# reviewer et test-writer lisent Notion (notion-search, notion-fetch), sans aucune écriture.
 # La conversation principale et les autres agents ne sont pas concernés.
 # Code 2 : l'action est bloquée et le message d'erreur est transmis à l'agent.
 set -u
@@ -47,7 +47,12 @@ if [[ "$agent" == planner ]]; then
   exit 0
 fi
 
-[[ "$tool" != mcp__* ]] || deny "Notion n'est pas accessible à cet agent : demander à la session principale."
+# --- Notion (reviewer, test-writer) : lecture du ticket, rien d'autre ---
+case "$tool" in
+  mcp__notion__notion-search | mcp__notion__notion-fetch) exit 0 ;;
+  mcp__notion__*) deny "seuls notion-search et notion-fetch sont permis : aucune écriture dans Notion ; le signaler dans le compte rendu." ;;
+  mcp__*) deny "aucun autre outil MCP n'est permis à cet agent : demander à la session principale." ;;
+esac
 
 # --- Écriture ---
 if [[ "$tool" != Bash ]]; then

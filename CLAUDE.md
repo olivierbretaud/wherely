@@ -54,18 +54,18 @@ Ports, prérequis et ports déjà pris : `README.md`.
 
 ## Sous-agents
 
-Définis dans `.claude/agents/`. Ils ne voient pas la conversation : leur transmettre tout le contexte utile. `test-writer` et `reviewer` ne lisent pas Notion : leur donner le texte complet des critères du ticket et des règles de la spec.
+Définis dans `.claude/agents/`. Ils ne voient pas la conversation : leur transmettre tout le contexte utile. `test-writer` et `reviewer` lisent le ticket et sa spec dans Notion, mais pas la conversation : leur donner le numéro du ticket, les décisions prises dans la conversation (elles priment sur le ticket) et le texte complet des critères et des règles de la spec. Ils signalent tout écart entre le ticket et cette consigne.
 
 - `planner` : avant de commencer un ticket, sauf changement évident. Lui donner le numéro du ticket et les décisions déjà prises. Présenter son plan à l'utilisateur ; aucun fichier modifié avant son accord. Ne lui transmettre une demande d'écriture dans Notion que si l'utilisateur l'a formulée, en nommant la page (« ajoute le plan au ticket » : à la fin de la page du ticket, sous « Plan de développement »)
-- `test-writer` : avant l'implémentation d'une règle métier, d'un droit ou d'un endpoint. Lui donner les critères d'acceptation complets. Ses tests échouent tant que le code n'existe pas : si le hook de fin de tâche les signale avant l'implémentation, c'est attendu. Le dire à l'utilisateur, sans coder la fonctionnalité s'il ne l'a pas demandée ni modifier ces tests
-- `reviewer` : après l'implémentation, avant d'ouvrir la PR. Corriger les points bloquants, ou expliquer pourquoi ils ne s'appliquent pas
+- `test-writer` : avant l'implémentation d'une règle métier, d'un droit ou d'un endpoint. Lui donner le numéro du ticket, les décisions prises et les critères d'acceptation complets. Ses tests échouent tant que le code n'existe pas : si le hook de fin de tâche les signale avant l'implémentation, c'est attendu. Le dire à l'utilisateur, sans coder la fonctionnalité s'il ne l'a pas demandée ni modifier ces tests
+- `reviewer` : après l'implémentation, avant d'ouvrir la PR. Lui donner le numéro du ticket, les décisions prises et les critères complets. Corriger les points bloquants, ou expliquer pourquoi ils ne s'appliquent pas
 
 ## Hooks de l'agent
 
 Scripts de `.claude/hooks/`, déclarés dans `.claude/settings.json`. Après une modification : `.claude/hooks/tests/run.sh`.
 
 - `protect-files.sh` : bloque la modification des `.env` protégés et des changesets déjà commités
-- `guard-agents.sh` : limite les sous-agents `reviewer` (lecture seule), `test-writer` (fichiers de test seulement) et `planner` (aucun accès au dépôt hors lecture ; Notion en lecture, écriture après confirmation)
+- `guard-agents.sh` : limite les sous-agents `reviewer` (lecture seule ; Notion en lecture), `test-writer` (fichiers de test seulement ; Notion en lecture) et `planner` (aucun accès au dépôt hors lecture ; Notion en lecture, écriture après confirmation)
 - `format.sh` : formate après chaque Edit ou Write (Biome, Spotless). Spotless retire les imports inutilisés : ajouter un import Java en même temps que son usage, ou après
 - `run-tests.sh` : en fin de tâche, lance les tests des applications qui diffèrent de `main`. Si d'autres tests de l'API tournent dans le même dossier, il attend au plus 2 minutes, puis ne lance pas les siens et le signale ; ils sont relancés à la fin de la tâche suivante
 
