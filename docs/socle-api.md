@@ -57,14 +57,14 @@ Une route fermée répond 401 avant même de savoir si elle existe : un appelant
 Ce qu'il faut savoir :
 
 - **Le message d'une exception n'est jamais renvoyé.** `detail` est un texte fixe, propre au code d'erreur. Le message va dans les logs : il peut servir au diagnostic, mais ne doit contenir aucune donnée personnelle
-- **Erreurs métier** : depuis un service, lever `ResourceNotFoundException` (404, `not_found`), `AccessForbiddenException` (403, `forbidden`) ou `ConflictException` (409, `conflict`)
+- **Erreurs métier** : `ResourceNotFoundException` donne 404 (`not_found`), `AccessForbiddenException` 403 (`forbidden`) et `ConflictException` 409 (`conflict`). Où et comment les lever : `.claude/rules/api.md`, « Conventions »
 - **Erreurs de validation** : 400, code `validation_failed`, avec une liste `errors` qui donne pour chaque valeur refusée le champ (`field`) et la règle non respectée (`code`, par exemple `not_blank`). Aucun endpoint ne valide encore d'entrée ; le format est vérifié par `invalidFieldsReturn400WithEveryRejectedField` dans [`GlobalExceptionHandlerTests.java`](../apps/api/src/test/java/app/wherely/engine/exceptions/GlobalExceptionHandlerTests.java)
 - **Erreurs de Spring MVC** (méthode non supportée, corps illisible, format refusé…) : même format, par exemple `405` et `method_not_allowed` pour `curl -i -X DELETE http://localhost:8080/actuator/health`
-- **Exceptions** : un refus CORS répond 403 en texte simple, et une erreur née dans Tomcat ou dans un filtre autre que Spring Security ne passe pas par `GlobalExceptionHandler`
+- **Exceptions** : un refus CORS répond 403 en texte simple, et une erreur née dans Tomcat ou dans un filtre autre que Spring Security ne passe pas par `GlobalExceptionHandler`. Une adresse refusée par le pare-feu HTTP de Spring Security (par exemple avec `//`) répond bien en Problem Details (400, `malformed_request`), mais sans les en-têtes de sécurité, car ce refus précède les filtres
 
 ### Ajouter un code d'erreur
 
-1. Ajouter la valeur dans [`ErrorCode.java`](../apps/api/src/main/java/app/wherely/engine/exceptions/ErrorCode.java), avec son statut HTTP et son `detail` en anglais. Le code renvoyé est le nom de la constante en minuscules (`NOT_FOUND` → `not_found`). Ne jamais renommer une valeur existante : le front s'appuie dessus
+1. Ajouter la valeur dans [`ErrorCode.java`](../apps/api/src/main/java/app/wherely/engine/exceptions/ErrorCode.java), avec son statut HTTP et son `detail` en anglais. Le code renvoyé est le nom de la constante en minuscules (`NOT_FOUND` → `not_found`) ; le front le traduit, d'où la règle de `.claude/rules/api.md` sur les renommages. Pour les erreurs levées par Spring, `ErrorCode.of` prend la première valeur qui a le statut voulu : une nouvelle valeur placée avant une autre de même statut changerait leur `code`
 2. Si une nouvelle exception métier est nécessaire, la créer dans `engine/exceptions/` et ajouter son `@ExceptionHandler` dans `GlobalExceptionHandler`, sur le modèle de `ConflictException`
 3. Tester la réponse (statut, `code`, absence du message) dans `GlobalExceptionHandlerTests`
 4. Le contrat OpenAPI liste tous les codes (`OpenApiConfig`) : régénérer le contrat et le client du front (voir « Modifier un endpoint »)
@@ -77,11 +77,11 @@ Dans `SecurityConfig`, toute route exige une connexion (`anyRequest().authentica
 - `/v3/api-docs`, et seulement pendant la génération du contrat (`springdoc.api-docs.enabled`)
 - la page d'erreur interne de Spring Boot, pour les seuls renvois internes
 
-Un endpoint oublié n'est donc jamais public. L'API ne crée pas de session (`STATELESS`), n'accepte en CORS que l'origine `APP_URL` et ajoute ses en-têtes de sécurité (CSP, `Referrer-Policy`, `X-Content-Type-Options`, HSTS en HTTPS) à toutes les réponses.
+Un endpoint oublié n'est donc jamais public. L'API ne crée pas de session (`STATELESS`), n'accepte en CORS que l'origine `APP_URL` et ajoute ses en-têtes de sécurité (CSP, `Referrer-Policy`, `X-Content-Type-Options`, HSTS en HTTPS) aux réponses qui passent par ses filtres.
 
 ### Ouvrir une route
 
-1. Ajouter un `requestMatchers` précis avant `anyRequest()`, avec la méthode HTTP si possible, par exemple `routes.requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll();`. Jamais de motif large comme `/api/**`
+1. Ajouter un `requestMatchers` avant `anyRequest()`, par exemple `routes.requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll();` ; les limites à respecter sont dans `.claude/rules/api.md`, « Conventions »
 2. Ajouter un test qui vérifie que la route répond sans connexion, et que ses voisines restent fermées. Modèle : [`SecurityTests.java`](../apps/api/src/test/java/app/wherely/SecurityTests.java)
 
 Les droits sur un voyage ne se règlent pas ici, mais dans le service (voir `.claude/rules/api.md`).
@@ -90,9 +90,9 @@ Les droits sur un voyage ne se règlent pas ici, mais dans le service (voir `.cl
 
 Le schéma est géré par Liquibase seul ; Hibernate ne fait que le valider (`validate`). Les changesets sont appliqués au démarrage de l'API.
 
-1. Créer `apps/api/src/main/resources/db/changelog/changes/NNN-description.yaml`, avec `id` égal au nom du fichier et `author: wherely`. Modèle : [`001-create-ref-locale.yaml`](../apps/api/src/main/resources/db/changelog/changes/001-create-ref-locale.yaml), avec un commentaire (`remarks`) sur la table et sur chaque colonne, et des contraintes nommées (`pk_<table>`)
-2. L'ajouter à la fin de [`db.changelog-master.yaml`](../apps/api/src/main/resources/db/changelog/db.changelog-master.yaml)
-3. Ne jamais modifier un changeset déjà commité : en écrire un nouveau. Le hook `protect-files.sh` bloque d'ailleurs cette modification pour l'agent
+1. Créer un fichier dans `apps/api/src/main/resources/db/changelog/changes/`, en partant du modèle [`001-create-ref-locale.yaml`](../apps/api/src/main/resources/db/changelog/changes/001-create-ref-locale.yaml). Nommage, `id`, commentaires et contraintes : `.claude/rules/api.md`, « Base de données »
+2. L'ajouter à la fin de [`db.changelog-master.yaml`](../apps/api/src/main/resources/db/changelog/db.changelog-master.yaml), qui fixe l'ordre d'application
+3. Pour changer une table existante, écrire un nouveau changeset : Liquibase garde la trace de ceux déjà appliqués, et le hook `protect-files.sh` empêche l'agent de modifier un changeset commité
 4. Tester : [`DatabaseMigrationTests.java`](../apps/api/src/test/java/app/wherely/DatabaseMigrationTests.java) montre comment lire la base après les migrations. Les tests utilisent un vrai PostgreSQL (Testcontainers) : Docker doit être démarré
 5. Mettre à jour le modèle de conception, [`docs/database/model.md`](database/model.md), et le cahier des charges (7.4) si le modèle change
 

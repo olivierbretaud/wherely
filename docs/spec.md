@@ -781,7 +781,7 @@ Réseau "internal" : api ⇄ postgres ⇄ backup   (internal: true, sans accès 
 
 - `users` : prénom, nom (obligatoires), nom d'utilisateur unique (URL du profil et des voyages), e-mail, e-mail vérifié (date), mot de passe (empreinte Argon2id), rôle (utilisateur, administrateur), statut, empreintes des jetons de vérification et de réinitialisation, nombre d'échecs de connexion, blocage jusqu'à, date du dernier changement de mot de passe, secret TOTP chiffré (administrateurs), date de confirmation de l'âge minimum, espace utilisé, préférences (langue, thème)
 - `travels` : titre, description, slug (unique par propriétaire, utilisé dans l'URL), auteur, photo de couverture
-- `medias` : membre ayant ajouté la photo, fournisseur de stockage (`cloudinary` ou `s3`), clé du fichier (l'URL de diffusion est calculée à la lecture, jamais stockée en dur), type (photo ou vidéo), durée pour les vidéos, empreinte du fichier (détection des doublons), fuseau horaire, taille, date de prise de vue, latitude / longitude, lieu (ville, région, pays), description
+- `medias` : membre ayant ajouté la photo, fournisseur de stockage (`CLOUDINARY` ou `S3`), clé du fichier (l'URL de diffusion est calculée à la lecture, jamais stockée en dur), type (photo ou vidéo), durée pour les vidéos, empreinte du fichier (détection des doublons), fuseau horaire, taille, date de prise de vue, latitude / longitude, lieu (ville, région, pays), description
 - `refresh_tokens` : utilisateur, empreinte du jeton, famille de rotation, expiration, date de révocation, appareil
 - `auth_events` : journal des événements d'authentification (type, utilisateur, date, adresse IP, résultat)
 - `travel_members` : voyage, utilisateur, rôle (propriétaire, contributeur, lecteur), date d'ajout
@@ -1106,7 +1106,7 @@ erDiagram
 - Aucune garantie de disponibilité côté Photon : en cas d'erreur ou de réponse au-delà de 2 secondes, l'API bascule automatiquement sur la base locale GeoNames ; l'envoi d'une photo n'est jamais bloqué et l'utilisateur peut toujours corriger le lieu manuellement
 - **Base locale GeoNames** : fichiers `cities500` (environ 185 000 lieux de plus de 500 habitants ou chefs-lieux administratifs, adapté aux zones de randonnée peu peuplées), `admin1CodesASCII` (noms des régions) et `countryInfo` (noms des pays) ; chargés au démarrage de l'API dans un index spatial en mémoire (quelques dizaines de Mo) ; recherche du lieu le plus proche dans un rayon de 50 km, sinon région et pays seuls
 - Mise à jour des fichiers GeoNames intégrée à l'image Docker (rafraîchissement trimestriel), aucun appel réseau à l'exécution
-- Limite connue du secours local : près d'une frontière, le lieu le plus proche peut appartenir au pays voisin ; le résultat est marqué comme approximatif (source `geonames`) pour être amélioré par Photon lors d'une nouvelle tentative
+- Limite connue du secours local : près d'une frontière, le lieu le plus proche peut appartenir au pays voisin ; le résultat est marqué comme approximatif (source `GEONAMES`) pour être amélioré par Photon lors d'une nouvelle tentative
 - Licence GeoNames Creative Commons Attribution 4.0 (usage commercial autorisé) : mention « GeoNames » dans les crédits de l'application
 - Appels isolés derrière une interface `ReverseGeocoder` (implémentation `PhotonReverseGeocoder`) pour pouvoir ajouter d'autres fournisseurs sans toucher au code métier
 - Mention « © OpenStreetMap contributors » là où les lieux sont affichés
@@ -1251,7 +1251,7 @@ wherely/
 │   ├── scripts/               ← check-dependencies.sh (failles des dépendances) ; prévus : déploiement, retour arrière (rollback.sh), sauvegarde, documentation du schéma (db-docs.sh)
 │   ├── docker-compose.yml     ← (prévu, sprint 2) production : Caddy, API, PostgreSQL, sauvegardes
 │   ├── Caddyfile              ← (prévu, sprint 2)
-│   ├── ansible/               ← (prévu, sprint 2) playbook d'installation du VPS (rôles base, users, ssh, firewall, docker, app)
+│   ├── ansible/               ← dossier vide ; playbook prévu au sprint 2 : installation du VPS (rôles base, users, ssh, firewall, docker, app)
 │   └── README.md              ← (prévu, sprint 2) runbook d'exploitation
 ├── docs/
 │   ├── spec.md                ← cahier des charges (version Markdown)
@@ -1685,7 +1685,7 @@ Cloudinary facture en crédits : 1 crédit = 1 Go de stockage, ou 1 Go de bande 
 | E-mails classés en spam ou envoi bloqué (Gmail en beta privée, réputation du domaine) | Moyenne | Élevé | Gmail réservé à la beta privée ; Scaleway TEM avec SPF, DKIM et DMARC avant la beta publique ; sous-domaine d'envoi dédié ; suppression des adresses en échec ; surveillance des rapports DMARC |
 | Indisponibilité ou limitation de l'API publique Photon | Moyenne | Faible | Bascule automatique sur la base locale GeoNames dès la V1, envoi des photos jamais bloqué, saisie manuelle du lieu possible ; évolution documentée en 7.4 (cache, Geoapify ou LocationIQ) |
 | Perte du nom de domaine (oubli de renouvellement, détournement du compte) | Faible | Élevé | Renouvellement automatique, verrouillage contre le transfert, DNSSEC, double authentification sur le compte OVHcloud, alerte d'expiration |
-| Développeur unique indisponible (maladie, autre projet) | Moyenne | Élevé | Documentation à jour ([CLAUDE.md](http://CLAUDE.md), ADR, cahier des charges), déploiement et installation du serveur scriptés, backlog détaillé permettant une reprise rapide |
+| Développeur unique indisponible (maladie, autre projet) | Moyenne | Élevé | Documentation à jour (`CLAUDE.md`, ADR, cahier des charges), déploiement et installation du serveur scriptés, backlog détaillé permettant une reprise rapide |
 | Annulation du Data Privacy Framework par la Cour de justice de l'UE | Moyenne | Moyen | Aucune donnée GPS ni EXIF chez Cloudinary, SCC du DPA Cloudinary, migration des médias vers un stockage S3 européen prête, fond de carte européen configurable (voir 6.10) |
 | Documents légaux incomplets ou non conformes (LCEN, RGPD, DSA) | Moyenne | Élevé | Liste des documents et de leur contenu fixée en 6.10, relecture par un juriste avant la beta publique, acceptation versionnée des CGU |
 | Retard de livraison | Moyenne | Moyen | Scope MVP réduit au besoin, pas de scope creep |
