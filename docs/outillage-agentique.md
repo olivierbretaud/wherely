@@ -76,7 +76,7 @@ Un sous-agent ne voit pas la conversation : l'agent principal doit lui transmett
 | [`test-writer`](../.claude/agents/test-writer.md) | Avant l'implémentation d'une règle métier, d'un droit ou d'un endpoint | Les critères d'acceptation complets, et le texte des règles de la spec (Notion) s'il y en a une | N'écrit que dans `apps/api/src/test/` et les `*.test.ts(x)` du front ; lance les tests et des commandes Git de lecture |
 | [`reviewer`](../.claude/agents/reviewer.md) | Après l'implémentation, avant d'ouvrir la PR | Le ticket, le texte des règles de la spec (Notion) s'il y en a une, et ce qui a été fait ; il lit lui-même le diff avec `main` | Ne modifie aucun fichier ; commandes Git de lecture seulement ; ne lance pas les tests |
 
-Claude Code a déjà un mode plan et un sous-agent `Plan` intégré. `planner` y ajoute la lecture du ticket et de ses sources dans Notion, les règles du projet et une forme de plan fixe (étapes, tableau critère → test, effets, choix à trancher).
+Claude Code a déjà un mode plan et un sous-agent `Plan` intégré. `planner` y ajoute la lecture du ticket et de ses sources dans Notion, les règles du projet et une forme de plan fixe (étapes, tableau critère → test, effets, documentation à mettre à jour, choix à trancher).
 
 Les tests du `test-writer` échouent tant que le code n'existe pas : si `run-tests.sh` les signale avant l'implémentation, c'est attendu. Le `reviewer` répond par un verdict, puis par trois listes : bloquant, à corriger, suggestion.
 
