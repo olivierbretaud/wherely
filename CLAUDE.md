@@ -82,6 +82,7 @@ Déclarés dans `.mcp.json`, lancés par `.claude/mcp/` sauf `notion` (installat
 
 ## Où lire la suite
 
+- Sommaire de la documentation : `docs/README.md`
 - Besoins et architecture : `docs/spec.md` (volumineux : chercher la section utile ; 6.8 tests, 7.4 API, 7.5 front, 7.6 dépôt)
 - Décisions d'architecture (ADR) : uniquement dans Notion, base « ADR Wherely », par le serveur MCP Notion
 - Modèle de données : `docs/database/model.md`

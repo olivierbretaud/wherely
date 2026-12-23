@@ -1255,6 +1255,7 @@ wherely/
 │   ├── ansible/               ← dossier vide ; playbook prévu au sprint 2 : installation du VPS (rôles base, users, ssh, firewall, docker, app)
 │   └── README.md              ← (prévu, sprint 2) runbook d'exploitation
 ├── docs/
+│   ├── README.md              ← sommaire de la documentation
 │   ├── spec.md                ← cahier des charges (version Markdown)
 │   ├── database/              ← model.md (diagramme Mermaid) ; schema/ (généré par tbls, jamais modifié à la main)
 │   └── specs/                 ← spécifications fonctionnelles validées (SPEC-xx-….md)

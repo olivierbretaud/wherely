@@ -19,7 +19,7 @@ docs/             cahier des charges, spécifications, modèle de données
 
 Les décisions d'architecture (ADR) sont tenues dans Notion : [Décisions d'architecture](https://app.notion.com/p/41eb1edbc9ba8105aeefcab6150fee3c).
 
-Pour contribuer : [CONTRIBUTING.md](CONTRIBUTING.md) (branches, commits, pull requests). Pour comprendre le socle de l'API (trajet d'une requête, erreurs, sécurité, base de données) : [docs/socle-api.md](docs/socle-api.md).
+Toute la documentation (cahier des charges, API, base de données, CI et contributions, outillage agentique) : [docs/README.md](docs/README.md).
 
 ## Prérequis
 
